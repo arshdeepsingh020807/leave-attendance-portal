@@ -32,19 +32,21 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
     private static final Logger log = LoggerFactory.getLogger(GlobalExceptionHandler.class);
 
     /** Database constraints whose violation has a more specific meaning than "duplicate value". */
-    private static final Map<String, ApiException> CONSTRAINTS = Map.of(
-            "ex_leave_request_overlap", new ApiException(ErrorCode.LEAVE_OVERLAP),
-            "ck_leave_balance_available", new ApiException(ErrorCode.INSUFFICIENT_BALANCE),
-            "app_user_email_key", new ApiException(ErrorCode.DUPLICATE, "An account with this email already exists."),
-            "employee_employee_code_key", new ApiException(ErrorCode.DUPLICATE, "This employee ID is already in use."),
-            "attendance_record_employee_id_work_date_key", new ApiException(ErrorCode.ALREADY_CHECKED_IN),
-            "uq_correction_pending",
-            new ApiException(ErrorCode.DUPLICATE, "A correction for this date is already awaiting review."),
-            "uq_comp_off_active", new ApiException(ErrorCode.DUPLICATE, "Comp-off was already requested for this date."),
-            "department_code_key", new ApiException(ErrorCode.DUPLICATE, "This department code is already in use."),
-            "department_name_key", new ApiException(ErrorCode.DUPLICATE, "A department with this name already exists."),
-            "work_schedule_name_key",
-            new ApiException(ErrorCode.DUPLICATE, "A work schedule with this name already exists."));
+    private static final Map<String, ApiException> CONSTRAINTS = Map.ofEntries(
+            Map.entry("ex_leave_request_overlap", new ApiException(ErrorCode.LEAVE_OVERLAP)),
+            Map.entry("ck_leave_balance_available", new ApiException(ErrorCode.INSUFFICIENT_BALANCE)),
+            duplicate("app_user_email_key", "An account with this email already exists."),
+            duplicate("employee_employee_code_key", "This employee ID is already in use."),
+            Map.entry("attendance_record_employee_id_work_date_key", new ApiException(ErrorCode.ALREADY_CHECKED_IN)),
+            duplicate("uq_correction_pending", "A correction for this date is already awaiting review."),
+            duplicate("uq_comp_off_active", "Comp-off was already requested for this date."),
+            duplicate("department_code_key", "This department code is already in use."),
+            duplicate("department_name_key", "A department with this name already exists."),
+            duplicate("work_schedule_name_key", "A work schedule with this name already exists."));
+
+    private static Map.Entry<String, ApiException> duplicate(String constraint, String message) {
+        return Map.entry(constraint, new ApiException(ErrorCode.DUPLICATE, message));
+    }
 
     @ExceptionHandler(ApiException.class)
     ResponseEntity<ProblemDetail> handleApi(ApiException ex) {
