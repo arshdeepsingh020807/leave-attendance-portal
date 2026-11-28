@@ -22,6 +22,7 @@ public enum ErrorCode {
     ALREADY_CHECKED_OUT(HttpStatus.CONFLICT, "You have already checked out today."),
     HAS_DIRECT_REPORTS(HttpStatus.CONFLICT, "Reassign this employee's direct reports first."),
     LAST_ADMIN(HttpStatus.CONFLICT, "At least one active administrator must remain."),
+    DEPARTMENT_IN_USE(HttpStatus.CONFLICT, "Move this department's active employees to another department first."),
     TOKEN_INVALID(HttpStatus.GONE, "This link is invalid or has expired."),
     BUSINESS_RULE(HttpStatus.UNPROCESSABLE_CONTENT, "The request breaks a business rule."),
     INSUFFICIENT_BALANCE(HttpStatus.UNPROCESSABLE_CONTENT, "The leave balance is not sufficient."),

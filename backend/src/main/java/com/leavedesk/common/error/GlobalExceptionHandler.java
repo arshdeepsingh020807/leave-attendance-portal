@@ -40,7 +40,11 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
             "attendance_record_employee_id_work_date_key", new ApiException(ErrorCode.ALREADY_CHECKED_IN),
             "uq_correction_pending",
             new ApiException(ErrorCode.DUPLICATE, "A correction for this date is already awaiting review."),
-            "uq_comp_off_active", new ApiException(ErrorCode.DUPLICATE, "Comp-off was already requested for this date."));
+            "uq_comp_off_active", new ApiException(ErrorCode.DUPLICATE, "Comp-off was already requested for this date."),
+            "department_code_key", new ApiException(ErrorCode.DUPLICATE, "This department code is already in use."),
+            "department_name_key", new ApiException(ErrorCode.DUPLICATE, "A department with this name already exists."),
+            "work_schedule_name_key",
+            new ApiException(ErrorCode.DUPLICATE, "A work schedule with this name already exists."));
 
     @ExceptionHandler(ApiException.class)
     ResponseEntity<ProblemDetail> handleApi(ApiException ex) {

@@ -6,6 +6,9 @@ import java.time.LocalTime;
 import java.util.EnumSet;
 import java.util.Set;
 
+import org.hibernate.annotations.JdbcType;
+import org.hibernate.type.descriptor.jdbc.LocalTimeJdbcType;
+
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
@@ -23,8 +26,14 @@ public class WorkSchedule {
     private Long id;
 
     private String name;
+
+    // Wall-clock times: without this, hibernate.jdbc.time_zone=UTC shifts them by the JVM's offset on every read.
+    @JdbcType(LocalTimeJdbcType.class)
     private LocalTime startTime;
+
+    @JdbcType(LocalTimeJdbcType.class)
     private LocalTime endTime;
+
     private short graceMinutes;
     private short halfDayMinutes;
     private short fullDayMinutes;
