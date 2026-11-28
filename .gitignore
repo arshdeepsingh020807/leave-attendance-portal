@@ -1,0 +1,17 @@
+# Build output
+backend/target/
+frontend/dist/
+frontend/node_modules/
+e2e/node_modules/
+e2e/test-results/
+e2e/playwright-report/
+frontend/coverage/
+backend/src/main/resources/static/
+
+# Local environment
+.env
+*.local
+.DS_Store
+.idea/
+.vscode/
+*.iml

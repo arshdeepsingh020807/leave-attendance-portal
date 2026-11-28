@@ -1,0 +1,8 @@
+app:
+  security:
+    # Fast hashing keeps the suite quick; production uses the default cost of 12.
+    bcrypt-strength: 4
+logging:
+  level:
+    org.testcontainers: WARN
+    tc: WARN
