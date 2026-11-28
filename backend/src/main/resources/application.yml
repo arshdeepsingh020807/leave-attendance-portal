@@ -83,7 +83,7 @@ spring:
       on-profile: prod
 app:
   security:
-    secure-cookie: true
+    secure-cookie: ${COOKIE_SECURE:true}
 logging:
   structured:
     format:

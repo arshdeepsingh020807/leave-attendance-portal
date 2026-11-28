@@ -3,9 +3,11 @@ package com.leavedesk.common.error;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.MediaType;
 
@@ -39,6 +41,16 @@ class ErrorHandlingIT extends IntegrationTest {
     @Test
     void missingAssetsAreNotReplacedByTheApp() throws Exception {
         mvc.perform(get("/assets/missing-file.js")).andExpect(status().isNotFound());
+    }
+
+    @Test
+    @Tag("REQ-DEP-04")
+    void fingerprintedAssetsAreCachedForAYearButTheAppShellIsNot() throws Exception {
+        mvc.perform(get("/assets/app-3f9a2c.js"))
+                .andExpect(status().isOk())
+                .andExpect(header().string("Cache-Control", "max-age=31536000, public, immutable"));
+        mvc.perform(get("/leave/requests/42"))
+                .andExpect(header().string("Cache-Control", org.hamcrest.Matchers.containsString("no-cache")));
     }
 
     @Test

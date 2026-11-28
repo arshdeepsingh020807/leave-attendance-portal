@@ -88,8 +88,7 @@ checksPass`). Changes that touch only documentation, `e2e/`, `scripts/` or `.git
 | `PORT` | `10000` in the image, `8080` otherwise | HTTP port (all interfaces) |
 | `APP_BASE_URL` | `http://localhost:5173` | Public URL used in email links |
 | `CLIENT_IP_HEADER` | empty | Header with the real client address; `True-Client-IP` on Render |
-| `COOKIE_SECURE` | `false` | Secure cookies outside `prod` (the `prod` profile always sets them) |
-| `APP_SECURITY_SECURECOOKIE` | — | Overrides the `prod` setting; only for plain-HTTP local runs |
+| `COOKIE_SECURE` | `true` under `prod`, `false` otherwise | Secure session and CSRF cookies; set `false` only for plain-HTTP local runs |
 | `BOOTSTRAP_ADMIN_EMAIL`, `BOOTSTRAP_ADMIN_PASSWORD` | empty | First administrator, created at startup |
 | `APP_SEED_DEMO`, `DEMO_PASSWORD` | `false`, empty | Demo organisation and the password of its accounts |
 | `MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME`, `MAIL_PASSWORD`, `MAIL_FROM` | empty, `587` | SMTP (STARTTLS); no email without `MAIL_HOST` |
@@ -108,8 +107,8 @@ docker compose down              # keep data;  docker compose down -v  to wipe i
 ```
 
 To get demo data, put `APP_SEED_DEMO=true` and `DEMO_PASSWORD=…` (or the bootstrap variables) in a `.env` file
-next to `docker-compose.yml`. The `prod` profile normally forces Secure cookies, which browsers drop on
-`http://localhost`, so compose sets `APP_SECURITY_SECURECOOKIE=false`.
+next to `docker-compose.yml`. The `prod` profile defaults to Secure cookies, which browsers drop on
+`http://localhost`, so compose sets `COOKIE_SECURE=false`.
 
 **Development mode** (hot reload):
 
@@ -194,7 +193,7 @@ The Blueprint uses paid plans on purpose:
 | Deploy fails, logs show `DATABASE_URL must use the postgres:// or postgresql:// scheme` | `DATABASE_URL` was overridden by hand; restore the `fromDatabase` link or set the `JDBC_DATABASE_*` variables instead |
 | `Connection refused` / timeout to the database | The service and database must be in the same region (`singapore`); `ipAllowList: []` blocks access from outside Render |
 | Health check never passes | Read the startup logs: a failed Flyway migration or a missing required variable stops the app before it is ready |
-| Signed in, but every request returns 401 | The browser dropped Secure cookies on plain HTTP; use HTTPS, or `APP_SECURITY_SECURECOOKIE=false` locally |
+| Signed in, but every request returns 401 | The browser dropped Secure cookies on plain HTTP; use HTTPS, or `COOKIE_SECURE=false` locally |
 | Sign-in rate limit hits everyone at once | `CLIENT_IP_HEADER` is not `True-Client-IP`, so all users share the proxy's address |
 | Container restarts with exit code 3 or `OutOfMemoryError` in the logs | Heap exhausted: check for a runaway query or report, lower `DB_POOL_SIZE`, or move to the `1c-2g` plan |
 | Email links point to the wrong host | Set `APP_BASE_URL` to the public URL |
