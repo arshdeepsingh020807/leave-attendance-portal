@@ -2,6 +2,7 @@ package com.leavedesk.attendance.record.domain;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.util.Arrays;
@@ -57,6 +58,17 @@ class AttendanceValuesTest {
 
     private static AttendanceDay day(DayStatus status, boolean late) {
         return new AttendanceDay(DATE, DayKind.WORKING, status, null, null, null, late, false, null, null);
+    }
+
+    @Test
+    void applyingAnAssessmentClosesTheRecord() {
+        AttendanceRecord record = new AttendanceRecord();
+        Instant in = Instant.parse("2026-11-02T04:00:00Z");
+        Instant out = Instant.parse("2026-11-02T12:00:00Z");
+        record.apply(in, out, new AttendanceRules.Assessment(480, AttendanceStatus.PRESENT, true, false),
+                AttendanceSource.HR, out);
+        assertThat(record.getCheckIn()).isEqualTo(in);
+        assertThat(record.getCheckOut()).isEqualTo(out);
     }
 
     @Test
