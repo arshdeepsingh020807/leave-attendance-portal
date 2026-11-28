@@ -97,3 +97,20 @@ was silent; most are configurable in organisation settings, leave types or polic
 - Absent, weekend, holiday and leave days are derived when attendance is read; no rows are fabricated.
 - A day left open becomes "missing check-out" and is fixed by a correction request (up to 30 days back), approved by
   HR. Overnight shifts are out of scope.
+
+## Implementation details decided during the build
+
+- **Holiday changes that would overdraw a balance** (for example removing a holiday under approved leave when the
+  balance is exhausted) are refused with `INSUFFICIENT_BALANCE`; HR adjusts the balance first. A request left with
+  no working days by a new holiday is cancelled by the system and the employee is notified.
+- **Curtailing** applies only to approved full-day leave of more than one day that has already started.
+- **Scheduled jobs** (accrual, comp-off expiry, holiday reminders) run every six hours instead of once a month or
+  day. Every entry they create is idempotent, so repeats are harmless and the first run after midnight on the 1st
+  lands promptly in any time zone. Accrual also catches up at start-up.
+- **Carry-forward** is posted when the new year's balance is first needed, from the previous year's available
+  balance with pending days treated as spent.
+- **Password length** is capped at 72 bytes because BCrypt ignores (and Spring Security 7 rejects) anything longer.
+- **Wall-clock times** (schedule start and end) are stored without zone conversion; `hibernate.jdbc.time_zone` is
+  deliberately not set because it shifted `LocalTime` values by the JVM offset.
+- **Known limitation:** for a few endpoints a request with an invalid body is rejected with 400 before the
+  permission check runs, so an unauthorised caller sees 400 instead of 403. No data is read or changed either way.
