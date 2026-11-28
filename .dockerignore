@@ -1,0 +1,33 @@
+# Only frontend/ and backend/ sources reach the build; everything else would just bust the layer cache.
+.git
+.github
+.claude
+.idea
+.vscode
+**/*.iml
+**/.DS_Store
+*.md
+docs
+scripts
+e2e
+Dockerfile
+.dockerignore
+docker-compose.yml
+render.yaml
+
+# Secrets and local settings
+**/.env
+**/.env.local
+**/.env.*.local
+**/*.pem
+**/*.key
+
+# Build output and dependencies (rebuilt inside the image)
+**/node_modules
+**/target
+frontend/dist
+frontend/coverage
+frontend/test-results
+frontend/playwright-report
+backend/src/main/resources/static
+backend/src/test
