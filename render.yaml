@@ -1,0 +1,62 @@
+# Render Blueprint: https://render.com/docs/blueprint-spec
+# One Docker web service serving the API and the SPA from the same origin, plus a private managed PostgreSQL.
+services:
+  - type: web
+    name: leavedesk
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    plan: 0.5c-512mb
+    region: singapore
+    healthCheckPath: /actuator/health/readiness
+    autoDeployTrigger: checksPass
+    # Spring drains in-flight requests for up to 25 s (spring.lifecycle.timeout-per-shutdown-phase).
+    maxShutdownDelaySeconds: 30
+    buildFilter:
+      ignoredPaths:
+        - "**/*.md"
+        - docs/**
+        - e2e/**
+        - scripts/**
+        - .github/**
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: leavedesk-db
+          property: connectionString
+      - key: SPRING_PROFILES_ACTIVE
+        value: prod
+      - key: CLIENT_IP_HEADER
+        value: True-Client-IP
+      - key: DB_POOL_SIZE
+        value: "5"
+      - key: APP_BASE_URL
+        sync: false
+      - key: APP_SEED_DEMO
+        value: "true"
+      - key: DEMO_PASSWORD
+        sync: false
+      - key: BOOTSTRAP_ADMIN_EMAIL
+        sync: false
+      - key: BOOTSTRAP_ADMIN_PASSWORD
+        sync: false
+      - key: MAIL_HOST
+        sync: false
+      - key: MAIL_PORT
+        sync: false
+      - key: MAIL_USERNAME
+        sync: false
+      - key: MAIL_PASSWORD
+        sync: false
+      - key: MAIL_FROM
+        sync: false
+
+databases:
+  - name: leavedesk-db
+    plan: 0.1c-256mb
+    region: singapore
+    databaseName: leavedesk
+    user: leavedesk
+    postgresMajorVersion: "18"
+    diskSizeGB: 1
+    ipAllowList: []
