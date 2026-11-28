@@ -76,7 +76,7 @@ public class TestData {
     public Person person(Department department, Person manager, LocalDate joiningDate, Role... extraRoles) {
         int n = sequence.incrementAndGet();
         Set<Role> roles = EnumSet.of(Role.EMPLOYEE, extraRoles);
-        return transactions.execute(status -> {
+        Person created = transactions.execute(status -> {
             UserAccount user = users.save(new UserAccount("person" + n + "@example.com",
                     passwordEncoder.encode(PASSWORD), roles));
             long policyId = jdbc.sql("SELECT id FROM leave_policy WHERE is_default").query(Long.class).single();
@@ -84,8 +84,10 @@ public class TestData {
                     department, joiningDate, policyId, schedules.findByIsDefaultTrue().orElseThrow());
             employee.setManager(manager == null ? null : manager.employee());
             employees.save(employee);
-            return new Person(user, employee, userDetails.loadUserByUsername(user.getEmail()));
+            return new Person(user, employee, null);
         });
+        // Load the principal after commit, when the role rows are visible to the JDBC-based user details service.
+        return new Person(created.user(), created.employee(), userDetails.loadUserByUsername(created.email()));
     }
 
     /** Re-reads a person's principal, for example after their roles changed. */

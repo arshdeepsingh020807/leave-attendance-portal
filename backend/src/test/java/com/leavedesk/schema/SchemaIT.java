@@ -2,16 +2,30 @@ package com.leavedesk.schema;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import java.time.LocalDate;
+import java.time.LocalTime;
 import java.util.Arrays;
 import java.util.List;
 
 import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
 
 import com.leavedesk.common.security.Permission;
+import com.leavedesk.holiday.Holiday;
+import com.leavedesk.holiday.HolidayRepository;
+import com.leavedesk.holiday.HolidayType;
+import com.leavedesk.schedule.WorkSchedule;
+import com.leavedesk.schedule.WorkScheduleRepository;
 import com.leavedesk.support.IntegrationTest;
 
 /** Migrations applied to an empty PostgreSQL 18 database, checked against the schema conventions. */
 class SchemaIT extends IntegrationTest {
+
+    @Autowired
+    private WorkScheduleRepository schedules;
+
+    @Autowired
+    private HolidayRepository holidays;
 
     @Test
     void allMigrationsApplySuccessfullyOnAnEmptyDatabase() {
@@ -50,6 +64,17 @@ class SchemaIT extends IntegrationTest {
         List<String> seeded = jdbc.sql("SELECT code FROM permission ORDER BY code").query(String.class).list();
         assertThat(seeded).containsExactlyInAnyOrderElementsOf(
                 Arrays.stream(Permission.values()).map(Enum::name).toList());
+    }
+
+    /** Wall-clock columns must not shift with the JVM time zone (this suite runs on an IST machine and in UTC CI). */
+    @Test
+    void scheduleTimesAndDatesRoundTripUnchanged() {
+        WorkSchedule schedule = schedules.findByIsDefaultTrue().orElseThrow();
+        assertThat(schedule.getStartTime()).isEqualTo(LocalTime.of(9, 30));
+        assertThat(schedule.getEndTime()).isEqualTo(LocalTime.of(18, 30));
+        Holiday saved = holidays.save(new Holiday(LocalDate.of(2026, 1, 26), "Republic Day", HolidayType.PUBLIC, null));
+        assertThat(holidays.findById(saved.getId()).orElseThrow().getDate()).isEqualTo(LocalDate.of(2026, 1, 26));
+        assertThat(jdbc.sql("SELECT holiday_date::text FROM holiday").query(String.class).single()).isEqualTo("2026-01-26");
     }
 
     @Test
