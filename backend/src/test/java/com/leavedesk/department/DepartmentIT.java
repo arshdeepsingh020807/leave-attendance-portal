@@ -15,12 +15,12 @@ import org.junit.jupiter.api.Test;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.ResultActions;
 
-import com.leavedesk.auth.SignedInIntegrationTest;
+import com.leavedesk.support.IntegrationTest;
 import com.leavedesk.support.TestData.Person;
 import com.leavedesk.user.Role;
 
 @Tag("REQ-EMP-06")
-class DepartmentIT extends SignedInIntegrationTest {
+class DepartmentIT extends IntegrationTest {
 
     private Department engineering;
     private Person admin;
@@ -38,17 +38,17 @@ class DepartmentIT extends SignedInIntegrationTest {
     }
 
     private ResultActions create(Person caller, String body) throws Exception {
-        return mvc.perform(post("/api/departments").with(signedIn(caller)).with(csrf())
+        return mvc.perform(post("/api/departments").with(as(caller)).with(csrf())
                 .contentType(MediaType.APPLICATION_JSON).content(body));
     }
 
     private ResultActions update(long id, String body) throws Exception {
-        return mvc.perform(put("/api/departments/{id}", id).with(signedIn(admin)).with(csrf())
+        return mvc.perform(put("/api/departments/{id}", id).with(as(admin)).with(csrf())
                 .contentType(MediaType.APPLICATION_JSON).content(body));
     }
 
     private ResultActions setActive(long id, boolean active) throws Exception {
-        return mvc.perform(patch("/api/departments/{id}/status", id).with(signedIn(admin)).with(csrf())
+        return mvc.perform(patch("/api/departments/{id}/status", id).with(as(admin)).with(csrf())
                 .contentType(MediaType.APPLICATION_JSON).content("{\"active\":" + active + "}"));
     }
 
@@ -57,7 +57,7 @@ class DepartmentIT extends SignedInIntegrationTest {
         jdbc.sql("UPDATE department SET head_employee_id = ? WHERE id = ?")
                 .params(hr.employeeId(), engineering.getId()).update();
         data.department("SAL", "Sales");
-        mvc.perform(get("/api/departments").with(signedIn(member)))
+        mvc.perform(get("/api/departments").with(as(member)))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$[*].code", contains("ENG", "SAL")))
                 .andExpect(jsonPath("$[0].headcount").value(3))
@@ -111,10 +111,10 @@ class DepartmentIT extends SignedInIntegrationTest {
     void onlyDepartmentManagersMayChangeDepartments() throws Exception {
         create(hr, "{\"code\":\"FIN\",\"name\":\"Finance\"}").andExpect(status().isForbidden());
         create(member, "{\"code\":\"FIN\",\"name\":\"Finance\"}").andExpect(status().isForbidden());
-        mvc.perform(put("/api/departments/{id}", engineering.getId()).with(signedIn(hr)).with(csrf())
+        mvc.perform(put("/api/departments/{id}", engineering.getId()).with(as(hr)).with(csrf())
                         .contentType(MediaType.APPLICATION_JSON).content("{\"code\":\"ENG\",\"name\":\"X\",\"version\":0}"))
                 .andExpect(status().isForbidden());
-        mvc.perform(patch("/api/departments/{id}/status", engineering.getId()).with(signedIn(hr)).with(csrf())
+        mvc.perform(patch("/api/departments/{id}/status", engineering.getId()).with(as(hr)).with(csrf())
                         .contentType(MediaType.APPLICATION_JSON).content("{\"active\":false}"))
                 .andExpect(status().isForbidden());
     }

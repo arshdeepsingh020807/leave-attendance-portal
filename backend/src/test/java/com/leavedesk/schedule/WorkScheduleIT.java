@@ -14,12 +14,12 @@ import org.junit.jupiter.api.Test;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.ResultActions;
 
-import com.leavedesk.auth.SignedInIntegrationTest;
+import com.leavedesk.support.IntegrationTest;
 import com.leavedesk.support.TestData.Person;
 import com.leavedesk.user.Role;
 
 @Tag("REQ-EMP-07")
-class WorkScheduleIT extends SignedInIntegrationTest {
+class WorkScheduleIT extends IntegrationTest {
 
     private static final String NIGHT = """
             {"name":"Night shift","startTime":"13:00","endTime":"22:00","graceMinutes":10,"halfDayMinutes":240,
@@ -39,12 +39,12 @@ class WorkScheduleIT extends SignedInIntegrationTest {
     }
 
     private ResultActions create(Person caller, String body) throws Exception {
-        return mvc.perform(post("/api/work-schedules").with(signedIn(caller)).with(csrf())
+        return mvc.perform(post("/api/work-schedules").with(as(caller)).with(csrf())
                 .contentType(MediaType.APPLICATION_JSON).content(body));
     }
 
     private ResultActions update(long id, String body) throws Exception {
-        return mvc.perform(put("/api/work-schedules/{id}", id).with(signedIn(admin)).with(csrf())
+        return mvc.perform(put("/api/work-schedules/{id}", id).with(as(admin)).with(csrf())
                 .contentType(MediaType.APPLICATION_JSON).content(body));
     }
 
@@ -54,7 +54,7 @@ class WorkScheduleIT extends SignedInIntegrationTest {
 
     @Test
     void everyoneCanListSchedules() throws Exception {
-        mvc.perform(get("/api/work-schedules").with(signedIn(hr)))
+        mvc.perform(get("/api/work-schedules").with(as(hr)))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$[0].name").value("General shift"))
                 .andExpect(jsonPath("$[0].startTime").value("09:30:00"))
@@ -144,7 +144,7 @@ class WorkScheduleIT extends SignedInIntegrationTest {
     @Tag("REQ-RBAC-05")
     void hrCannotChangeSchedules() throws Exception {
         create(hr, NIGHT).andExpect(status().isForbidden());
-        mvc.perform(put("/api/work-schedules/{id}", general).with(signedIn(hr)).with(csrf())
+        mvc.perform(put("/api/work-schedules/{id}", general).with(as(hr)).with(csrf())
                 .contentType(MediaType.APPLICATION_JSON).content(NIGHT)).andExpect(status().isForbidden());
     }
 }

@@ -11,13 +11,13 @@ import java.util.Set;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
-import com.leavedesk.auth.SignedInIntegrationTest;
 import com.leavedesk.common.security.AuthenticatedUser;
 import com.leavedesk.common.security.Permission;
+import com.leavedesk.support.IntegrationTest;
 import com.leavedesk.support.TestData.Person;
 
 @Tag("REQ-RBAC-01")
-class RoleMatrixIT extends SignedInIntegrationTest {
+class RoleMatrixIT extends IntegrationTest {
 
     @Test
     void listsEveryRoleWithItsPermissionsAndActiveUserCount() throws Exception {
@@ -26,7 +26,7 @@ class RoleMatrixIT extends SignedInIntegrationTest {
         data.employee(department, null, Role.MANAGER);
         data.deactivate(data.employee(department, null, Role.MANAGER));
 
-        mvc.perform(get("/api/roles").with(signedIn(admin)))
+        mvc.perform(get("/api/roles").with(as(admin)))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.roles[*].code", contains("EMPLOYEE", "MANAGER", "HR", "ADMIN")))
                 .andExpect(jsonPath("$.roles[0].userCount").value(2))

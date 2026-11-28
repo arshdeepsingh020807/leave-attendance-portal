@@ -16,13 +16,13 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.ResultActions;
 
-import com.leavedesk.auth.SignedInIntegrationTest;
 import com.leavedesk.common.time.OrgTime;
+import com.leavedesk.support.IntegrationTest;
 import com.leavedesk.support.TestData.Person;
 import com.leavedesk.user.Role;
 
 @Tag("REQ-EMP-08")
-class SettingsIT extends SignedInIntegrationTest {
+class SettingsIT extends IntegrationTest {
 
     private static final String VALID = """
             {"name":"Acme India","address":"Pune","timezone":"Europe/London","holidayReminderDays":30,
@@ -49,13 +49,13 @@ class SettingsIT extends SignedInIntegrationTest {
     }
 
     private ResultActions save(Person caller, String body) throws Exception {
-        return mvc.perform(put("/api/settings").with(signedIn(caller)).with(csrf())
+        return mvc.perform(put("/api/settings").with(as(caller)).with(csrf())
                 .contentType(MediaType.APPLICATION_JSON).content(body));
     }
 
     @Test
     void administratorsReadTheSettings() throws Exception {
-        mvc.perform(get("/api/settings").with(signedIn(admin)))
+        mvc.perform(get("/api/settings").with(as(admin)))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.name").value("LeaveDesk"))
                 .andExpect(jsonPath("$.timezone").value("Asia/Kolkata"))
@@ -107,7 +107,7 @@ class SettingsIT extends SignedInIntegrationTest {
     @Test
     @Tag("REQ-RBAC-05")
     void hrAndEmployeesCannotReadOrChangeSettings() throws Exception {
-        mvc.perform(get("/api/settings").with(signedIn(hr))).andExpect(status().isForbidden());
+        mvc.perform(get("/api/settings").with(as(hr))).andExpect(status().isForbidden());
         save(hr, VALID).andExpect(status().isForbidden());
         mvc.perform(get("/api/settings")).andExpect(status().isUnauthorized());
     }

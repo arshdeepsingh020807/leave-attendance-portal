@@ -15,12 +15,12 @@ import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.MediaType;
 
-import com.leavedesk.auth.SignedInIntegrationTest;
+import com.leavedesk.support.IntegrationTest;
 import com.leavedesk.support.TestData.Person;
 import com.leavedesk.user.Role;
 
 @Tag("REQ-AUD-02")
-class AuditLogIT extends SignedInIntegrationTest {
+class AuditLogIT extends IntegrationTest {
 
     private Person admin;
     private Person hr;
@@ -66,7 +66,7 @@ class AuditLogIT extends SignedInIntegrationTest {
 
     @Test
     void administratorsSeeEverythingNewestFirstWithStructuredValues() throws Exception {
-        mvc.perform(get("/api/audit-logs").with(signedIn(admin)))
+        mvc.perform(get("/api/audit-logs").with(as(admin)))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.items[*].action", contains("SETTINGS_UPDATED", "EMPLOYEE_UPDATED",
                         "LEAVE_APPROVED", "ROLES_CHANGED")))
@@ -85,14 +85,14 @@ class AuditLogIT extends SignedInIntegrationTest {
 
     @Test
     void hrSeesOnlyLeaveAttendanceBalancePolicyAndEmployeeHistory() throws Exception {
-        mvc.perform(get("/api/audit-logs").with(signedIn(hr)))
+        mvc.perform(get("/api/audit-logs").with(as(hr)))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.items[*].category", containsInAnyOrder("LEAVE", "EMPLOYEE")))
                 .andExpect(jsonPath("$.totalItems").value(2));
-        mvc.perform(get("/api/audit-logs").param("category", "LEAVE").with(signedIn(hr)))
+        mvc.perform(get("/api/audit-logs").param("category", "LEAVE").with(as(hr)))
                 .andExpect(jsonPath("$.items[*].action", contains("LEAVE_APPROVED")));
         for (String hidden : new String[] {"USER", "SETTINGS", "AUTH", "ORGANIZATION"}) {
-            mvc.perform(get("/api/audit-logs").param("category", hidden).with(signedIn(hr)))
+            mvc.perform(get("/api/audit-logs").param("category", hidden).with(as(hr)))
                     .andExpect(status().isForbidden());
         }
     }
@@ -100,22 +100,22 @@ class AuditLogIT extends SignedInIntegrationTest {
     @Test
     @Tag("REQ-RBAC-05")
     void othersCannotReadTheAuditLog() throws Exception {
-        mvc.perform(get("/api/audit-logs").with(signedIn(manager))).andExpect(status().isForbidden());
+        mvc.perform(get("/api/audit-logs").with(as(manager))).andExpect(status().isForbidden());
         mvc.perform(get("/api/audit-logs")).andExpect(status().isUnauthorized());
     }
 
     @Test
     void filtersCombine() throws Exception {
-        mvc.perform(get("/api/audit-logs").param("actorId", String.valueOf(hr.userId())).with(signedIn(admin)))
+        mvc.perform(get("/api/audit-logs").param("actorId", String.valueOf(hr.userId())).with(as(admin)))
                 .andExpect(jsonPath("$.totalItems").value(2));
         mvc.perform(get("/api/audit-logs").param("entityType", "EMPLOYEE").param("entityId", "3")
-                        .with(signedIn(admin)))
+                        .with(as(admin)))
                 .andExpect(jsonPath("$.items[*].action", contains("EMPLOYEE_UPDATED")));
-        mvc.perform(get("/api/audit-logs").param("q", "100%").with(signedIn(admin)))
+        mvc.perform(get("/api/audit-logs").param("q", "100%").with(as(admin)))
                 .andExpect(jsonPath("$.items[*].action", contains("LEAVE_APPROVED")));
-        mvc.perform(get("/api/audit-logs").param("q", admin.email().toUpperCase()).with(signedIn(admin)))
+        mvc.perform(get("/api/audit-logs").param("q", admin.email().toUpperCase()).with(as(admin)))
                 .andExpect(jsonPath("$.items[*].action", contains("ROLES_CHANGED")));
-        mvc.perform(get("/api/audit-logs").param("q", "_").with(signedIn(admin)))
+        mvc.perform(get("/api/audit-logs").param("q", "_").with(as(admin)))
                 .andExpect(jsonPath("$.totalItems").value(0));
     }
 
@@ -123,12 +123,12 @@ class AuditLogIT extends SignedInIntegrationTest {
     void dateFiltersAreInclusiveOrganisationDays() throws Exception {
         // 2026-03-03T19:00Z is already 4 March in Asia/Kolkata.
         mvc.perform(get("/api/audit-logs").param("from", "2026-03-02").param("to", "2026-03-03")
-                        .with(signedIn(admin)))
+                        .with(as(admin)))
                 .andExpect(jsonPath("$.items[*].action", contains("LEAVE_APPROVED")));
-        mvc.perform(get("/api/audit-logs").param("from", "2026-03-04").with(signedIn(admin)))
+        mvc.perform(get("/api/audit-logs").param("from", "2026-03-04").with(as(admin)))
                 .andExpect(jsonPath("$.items[*].action", contains("SETTINGS_UPDATED", "EMPLOYEE_UPDATED")));
         mvc.perform(get("/api/audit-logs").param("from", "2026-03-05").param("to", "2026-03-01")
-                        .with(signedIn(admin)))
+                        .with(as(admin)))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.detail").value("The start date must not be after the end date."));
     }
@@ -138,13 +138,13 @@ class AuditLogIT extends SignedInIntegrationTest {
     void entriesWrittenByTheApplicationCarryActorAddressAndValues() throws Exception {
         jdbc.sql("DELETE FROM audit_log").update();
         mvc.perform(patch("/api/departments/{id}/status", data.department("SAL", "Sales").getId())
-                        .with(signedIn(admin)).with(csrf()).with(request -> {
+                        .with(as(admin)).with(csrf()).with(request -> {
                             request.setRemoteAddr("203.0.113.9");
                             return request;
                         })
                         .contentType(MediaType.APPLICATION_JSON).content("{\"active\":false}"))
                 .andExpect(status().isOk());
-        mvc.perform(get("/api/audit-logs").param("size", "1").with(signedIn(admin)))
+        mvc.perform(get("/api/audit-logs").param("size", "1").with(as(admin)))
                 .andExpect(jsonPath("$.items[0].action").value("DEPARTMENT_DEACTIVATED"))
                 .andExpect(jsonPath("$.items[0].actor.id").value(admin.userId()))
                 .andExpect(jsonPath("$.items[0].actor.label").value(admin.email()))

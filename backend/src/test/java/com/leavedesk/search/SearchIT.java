@@ -10,13 +10,13 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
-import com.leavedesk.auth.SignedInIntegrationTest;
 import com.leavedesk.department.Department;
+import com.leavedesk.support.IntegrationTest;
 import com.leavedesk.support.TestData.Person;
 import com.leavedesk.user.Role;
 
 @Tag("REQ-RBAC-07")
-class SearchIT extends SignedInIntegrationTest {
+class SearchIT extends IntegrationTest {
 
     private Department engineering;
     private Person hr;
@@ -37,7 +37,7 @@ class SearchIT extends SignedInIntegrationTest {
 
     @Test
     void findsPeopleAndDepartmentsTheViewerMaySee() throws Exception {
-        mvc.perform(get("/api/search").param("q", " ENG ").with(signedIn(employee)))
+        mvc.perform(get("/api/search").param("q", " ENG ").with(as(employee)))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.employees[*].name", contains("Engin Rao")))
                 .andExpect(jsonPath("$.employees[0].id").value(employee.employeeId()))
@@ -50,14 +50,14 @@ class SearchIT extends SignedInIntegrationTest {
 
     @Test
     void peopleWhoMayViewEveryoneAlsoFindFormerEmployees() throws Exception {
-        mvc.perform(get("/api/search").param("q", "eng").with(signedIn(hr)))
+        mvc.perform(get("/api/search").param("q", "eng").with(as(hr)))
                 .andExpect(jsonPath("$.employees[*].name", contains("Engin Rao", "Engel Ex")));
     }
 
     @Test
     void employeeCodesMatchToo() throws Exception {
         mvc.perform(get("/api/search").param("q", hr.employee().getEmployeeCode().toLowerCase())
-                        .with(signedIn(employee)))
+                        .with(as(employee)))
                 .andExpect(jsonPath("$.employees[*].id", contains((int) hr.employeeId())));
     }
 
@@ -69,28 +69,28 @@ class SearchIT extends SignedInIntegrationTest {
         for (int i = 0; i < 6; i++) {
             data.department("D" + i + "X", "Person Team " + i);
         }
-        mvc.perform(get("/api/search").param("q", "person").with(signedIn(hr)))
+        mvc.perform(get("/api/search").param("q", "person").with(as(hr)))
                 .andExpect(jsonPath("$.employees", hasSize(8)))
                 .andExpect(jsonPath("$.departments", hasSize(5)));
     }
 
     @Test
     void wildcardsAreLiteralText() throws Exception {
-        mvc.perform(get("/api/search").param("q", "%%").with(signedIn(hr)))
+        mvc.perform(get("/api/search").param("q", "%%").with(as(hr)))
                 .andExpect(jsonPath("$.employees", hasSize(0)))
                 .andExpect(jsonPath("$.departments", hasSize(0)));
-        mvc.perform(get("/api/search").param("q", "__").with(signedIn(hr)))
+        mvc.perform(get("/api/search").param("q", "__").with(as(hr)))
                 .andExpect(jsonPath("$.employees", hasSize(0)));
     }
 
     @Test
     void theQueryMustBeTwoToSixtyCharacters() throws Exception {
         for (String q : new String[] {"", " e ", "x".repeat(61)}) {
-            mvc.perform(get("/api/search").param("q", q).with(signedIn(employee)))
+            mvc.perform(get("/api/search").param("q", q).with(as(employee)))
                     .andExpect(status().isBadRequest())
                     .andExpect(jsonPath("$.detail").value("Enter 2 to 60 characters to search."));
         }
-        mvc.perform(get("/api/search").param("q", "x".repeat(60)).with(signedIn(employee)))
+        mvc.perform(get("/api/search").param("q", "x".repeat(60)).with(as(employee)))
                 .andExpect(status().isOk());
         mvc.perform(get("/api/search").param("q", "eng")).andExpect(status().isUnauthorized());
     }

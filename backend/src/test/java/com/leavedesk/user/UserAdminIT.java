@@ -29,18 +29,18 @@ import org.springframework.test.context.event.RecordApplicationEvents;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 
 import com.leavedesk.auth.Sessions;
-import com.leavedesk.auth.SignedInIntegrationTest;
 import com.leavedesk.common.security.AuthenticatedUser;
 import com.leavedesk.common.security.Permission;
 import com.leavedesk.department.Department;
 import com.leavedesk.employee.EmployeeEvents;
+import com.leavedesk.support.IntegrationTest;
 import com.leavedesk.support.TestData;
 import com.leavedesk.support.TestData.Person;
 
 import jakarta.servlet.http.Cookie;
 
 @RecordApplicationEvents
-class UserAdminIT extends SignedInIntegrationTest {
+class UserAdminIT extends IntegrationTest {
 
     private static final Instant NOW = Instant.parse("2026-06-15T06:00:00Z");
 
@@ -80,7 +80,7 @@ class UserAdminIT extends SignedInIntegrationTest {
     @Test
     @Tag("REQ-RBAC-05")
     void listsAccountsWithTheirEmployeeRecordAndRoles() throws Exception {
-        mvc.perform(get("/api/users").param("q", manager.employee().getEmployeeCode().toLowerCase()).with(signedIn(admin)))
+        mvc.perform(get("/api/users").param("q", manager.employee().getEmployeeCode().toLowerCase()).with(as(admin)))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.totalItems").value(1))
                 .andExpect(jsonPath("$.items[0].userId").value(manager.userId()))
@@ -98,25 +98,25 @@ class UserAdminIT extends SignedInIntegrationTest {
     @Tag("REQ-RBAC-05")
     void filtersByRoleActiveStateAndText() throws Exception {
         data.deactivate(employee);
-        mvc.perform(get("/api/users").param("role", "HR").with(signedIn(admin)))
+        mvc.perform(get("/api/users").param("role", "HR").with(as(admin)))
                 .andExpect(jsonPath("$.items[*].userId", contains((int) hr.userId())));
-        mvc.perform(get("/api/users").param("active", "false").with(signedIn(admin)))
+        mvc.perform(get("/api/users").param("active", "false").with(as(admin)))
                 .andExpect(jsonPath("$.items[*].userId", contains((int) employee.userId())));
-        mvc.perform(get("/api/users").param("q", "%").with(signedIn(admin)))
+        mvc.perform(get("/api/users").param("q", "%").with(as(admin)))
                 .andExpect(jsonPath("$.totalItems").value(0));
-        mvc.perform(get("/api/users").param("q", admin.email().toUpperCase()).with(signedIn(admin)))
+        mvc.perform(get("/api/users").param("q", admin.email().toUpperCase()).with(as(admin)))
                 .andExpect(jsonPath("$.items[*].userId", contains((int) admin.userId())));
     }
 
     @Test
     void sortsAndPagesWithAWhitelist() throws Exception {
         mvc.perform(get("/api/users").param("sort", "email,desc").param("size", "2").param("page", "1")
-                        .with(signedIn(admin)))
+                        .with(as(admin)))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.totalItems").value(4))
                 .andExpect(jsonPath("$.totalPages").value(2))
                 .andExpect(jsonPath("$.items[*].email", contains(hr.email(), admin.email())));
-        mvc.perform(get("/api/users").param("sort", "password_hash").with(signedIn(admin)))
+        mvc.perform(get("/api/users").param("sort", "password_hash").with(as(admin)))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.detail").value("Sorting by 'password_hash' is not supported."));
     }
@@ -137,7 +137,7 @@ class UserAdminIT extends SignedInIntegrationTest {
     @Tag("REQ-RBAC-06")
     void otherRolesAreForbidden(String name, Supplier<MockHttpServletRequestBuilder> request) throws Exception {
         for (Person caller : List.of(hr, manager, employee)) {
-            mvc.perform(request.get().with(signedIn(caller)).with(csrf()))
+            mvc.perform(request.get().with(as(caller)).with(csrf()))
                     .andExpect(status().isForbidden())
                     .andExpect(jsonPath("$.code").value("FORBIDDEN"));
         }
@@ -150,7 +150,7 @@ class UserAdminIT extends SignedInIntegrationTest {
     void assigningRolesKeepsEmployeeEndsSessionsAndIsAudited() throws Exception {
         Cookie session = Sessions.signIn(mvc, employee.email(), TestData.PASSWORD);
 
-        mvc.perform(roles(employee.userId(), "{\"roles\":[\"HR\"]}").with(signedIn(admin)).with(csrf()))
+        mvc.perform(roles(employee.userId(), "{\"roles\":[\"HR\"]}").with(as(admin)).with(csrf()))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.roles", contains("EMPLOYEE", "HR")));
 
@@ -163,7 +163,7 @@ class UserAdminIT extends SignedInIntegrationTest {
     @Tag("REQ-RBAC-06")
     void unchangedRolesChangeNothing() throws Exception {
         Cookie session = Sessions.signIn(mvc, manager.email(), TestData.PASSWORD);
-        mvc.perform(roles(manager.userId(), "{\"roles\":[\"MANAGER\",\"EMPLOYEE\"]}").with(signedIn(admin)).with(csrf()))
+        mvc.perform(roles(manager.userId(), "{\"roles\":[\"MANAGER\",\"EMPLOYEE\"]}").with(as(admin)).with(csrf()))
                 .andExpect(status().isOk());
         assertThat(Sessions.meStatus(mvc, session)).isEqualTo(200);
         assertThat(jdbc.sql("SELECT count(*) FROM audit_log WHERE action = 'ROLES_CHANGED'").query(Integer.class)
@@ -173,17 +173,17 @@ class UserAdminIT extends SignedInIntegrationTest {
     @Test
     @Tag("REQ-RBAC-06")
     void theLastActiveAdministratorCannotLoseTheRole() throws Exception {
-        mvc.perform(roles(admin.userId(), "{\"roles\":[\"HR\"]}").with(signedIn(admin)).with(csrf()))
+        mvc.perform(roles(admin.userId(), "{\"roles\":[\"HR\"]}").with(as(admin)).with(csrf()))
                 .andExpect(status().isConflict())
                 .andExpect(jsonPath("$.code").value("LAST_ADMIN"));
 
         Person second = data.employee(engineering, null, Role.ADMIN);
         data.deactivate(second);
-        mvc.perform(roles(admin.userId(), "{\"roles\":[\"HR\"]}").with(signedIn(admin)).with(csrf()))
+        mvc.perform(roles(admin.userId(), "{\"roles\":[\"HR\"]}").with(as(admin)).with(csrf()))
                 .andExpect(status().isConflict());
 
         Person third = data.employee(engineering, null, Role.ADMIN);
-        mvc.perform(roles(admin.userId(), "{\"roles\":[\"HR\"]}").with(signedIn(third)).with(csrf()))
+        mvc.perform(roles(admin.userId(), "{\"roles\":[\"HR\"]}").with(as(third)).with(csrf()))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.roles", contains("EMPLOYEE", "HR")));
     }
@@ -191,26 +191,26 @@ class UserAdminIT extends SignedInIntegrationTest {
     @Test
     @Tag("REQ-RBAC-06")
     void aManagerWithActiveReportsKeepsTheManagerRole() throws Exception {
-        mvc.perform(roles(manager.userId(), "{\"roles\":[]}").with(signedIn(admin)).with(csrf()))
+        mvc.perform(roles(manager.userId(), "{\"roles\":[]}").with(as(admin)).with(csrf()))
                 .andExpect(status().isConflict())
                 .andExpect(jsonPath("$.code").value("HAS_DIRECT_REPORTS"))
                 .andExpect(jsonPath("$.directReports", contains(employee.employee().getFullName())));
         data.deactivate(employee);
         jdbc.sql("UPDATE employee SET status = 'INACTIVE' WHERE id = ?").param(employee.employeeId()).update();
-        mvc.perform(roles(manager.userId(), "{\"roles\":[]}").with(signedIn(admin)).with(csrf()))
+        mvc.perform(roles(manager.userId(), "{\"roles\":[]}").with(as(admin)).with(csrf()))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.roles", contains("EMPLOYEE")));
     }
 
     @Test
     void invalidRoleRequestsAreRejected() throws Exception {
-        mvc.perform(roles(employee.userId(), "{}").with(signedIn(admin)).with(csrf()))
+        mvc.perform(roles(employee.userId(), "{}").with(as(admin)).with(csrf()))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.errors.roles").value("Choose the roles to assign."));
-        mvc.perform(roles(employee.userId(), "{\"roles\":[\"OWNER\"]}").with(signedIn(admin)).with(csrf()))
+        mvc.perform(roles(employee.userId(), "{\"roles\":[\"OWNER\"]}").with(as(admin)).with(csrf()))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.code").value("MALFORMED_REQUEST"));
-        mvc.perform(roles(9999, "{\"roles\":[]}").with(signedIn(admin)).with(csrf()))
+        mvc.perform(roles(9999, "{\"roles\":[]}").with(as(admin)).with(csrf()))
                 .andExpect(status().isNotFound());
     }
 
@@ -221,7 +221,7 @@ class UserAdminIT extends SignedInIntegrationTest {
     void deactivationBlocksSignInEndsSessionsAndPublishesTheEvent() throws Exception {
         Cookie session = Sessions.signIn(mvc, employee.email(), TestData.PASSWORD);
 
-        mvc.perform(setStatus(employee.userId(), false).with(signedIn(admin)).with(csrf()))
+        mvc.perform(setStatus(employee.userId(), false).with(as(admin)).with(csrf()))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.active").value(false));
 
@@ -242,8 +242,8 @@ class UserAdminIT extends SignedInIntegrationTest {
     @Test
     @Tag("REQ-EMP-05")
     void activationReversesTheStatusAndClearsTheExitDate() throws Exception {
-        mvc.perform(setStatus(employee.userId(), false).with(signedIn(admin)).with(csrf())).andExpect(status().isOk());
-        mvc.perform(setStatus(employee.userId(), true).with(signedIn(admin)).with(csrf()))
+        mvc.perform(setStatus(employee.userId(), false).with(as(admin)).with(csrf())).andExpect(status().isOk());
+        mvc.perform(setStatus(employee.userId(), true).with(as(admin)).with(csrf()))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.active").value(true));
         assertThat(jdbc.sql("SELECT status || ' ' || coalesce(exit_date::text, 'none') FROM employee WHERE id = ?")
@@ -255,7 +255,7 @@ class UserAdminIT extends SignedInIntegrationTest {
     @Test
     @Tag("REQ-EMP-05")
     void repeatingTheCurrentStatusIsANoOp() throws Exception {
-        mvc.perform(setStatus(employee.userId(), true).with(signedIn(admin)).with(csrf())).andExpect(status().isOk());
+        mvc.perform(setStatus(employee.userId(), true).with(as(admin)).with(csrf())).andExpect(status().isOk());
         assertThat(events.stream(EmployeeEvents.Deactivated.class)).isEmpty();
         assertThat(jdbc.sql("SELECT count(*) FROM audit_log").query(Integer.class).single()).isZero();
     }
@@ -264,14 +264,14 @@ class UserAdminIT extends SignedInIntegrationTest {
     @Tag("REQ-EMP-05")
     void someoneWhoHasNotJoinedYetLeavesOnTheirJoiningDate() throws Exception {
         Person future = data.person(engineering, null, LocalDate.of(2026, 7, 1));
-        mvc.perform(setStatus(future.userId(), false).with(signedIn(admin)).with(csrf())).andExpect(status().isOk());
+        mvc.perform(setStatus(future.userId(), false).with(as(admin)).with(csrf())).andExpect(status().isOk());
         assertThat(jdbc.sql("SELECT exit_date FROM employee WHERE id = ?").param(future.employeeId())
                 .query(LocalDate.class).single()).isEqualTo(LocalDate.of(2026, 7, 1));
     }
 
     @Test
     void administratorsCannotChangeTheirOwnStatus() throws Exception {
-        mvc.perform(setStatus(admin.userId(), false).with(signedIn(admin)).with(csrf()))
+        mvc.perform(setStatus(admin.userId(), false).with(as(admin)).with(csrf()))
                 .andExpect(status().isUnprocessableContent())
                 .andExpect(jsonPath("$.detail").value("You cannot change the status of your own account."));
     }
@@ -291,7 +291,7 @@ class UserAdminIT extends SignedInIntegrationTest {
     @Tag("REQ-EMP-05")
     void someoneWithActiveDirectReportsCannotBeDeactivated() throws Exception {
         Person second = data.employee(engineering, manager);
-        mvc.perform(setStatus(manager.userId(), false).with(signedIn(admin)).with(csrf()))
+        mvc.perform(setStatus(manager.userId(), false).with(as(admin)).with(csrf()))
                 .andExpect(status().isConflict())
                 .andExpect(jsonPath("$.code").value("HAS_DIRECT_REPORTS"))
                 .andExpect(jsonPath("$.detail").value("Reassign this employee's direct reports first."))
@@ -305,7 +305,7 @@ class UserAdminIT extends SignedInIntegrationTest {
     @Tag("REQ-AUTH-05")
     @Tag("REQ-AUD-01")
     void administratorsIssueAResetLinkThatWorksOnceAndIsNotAudited() throws Exception {
-        String response = mvc.perform(post("/api/users/{id}/reset-link", employee.userId()).with(signedIn(admin))
+        String response = mvc.perform(post("/api/users/{id}/reset-link", employee.userId()).with(as(admin))
                         .with(csrf()))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.expiresAt").value("2026-06-15T06:30:00Z"))
@@ -328,19 +328,19 @@ class UserAdminIT extends SignedInIntegrationTest {
     @Tag("REQ-AUTH-05")
     void resetLinksNeedAnActiveExistingAccount() throws Exception {
         data.deactivate(employee);
-        mvc.perform(post("/api/users/{id}/reset-link", employee.userId()).with(signedIn(admin)).with(csrf()))
+        mvc.perform(post("/api/users/{id}/reset-link", employee.userId()).with(as(admin)).with(csrf()))
                 .andExpect(status().isUnprocessableContent())
                 .andExpect(jsonPath("$.detail").value("Activate this account before issuing a password reset link."));
-        mvc.perform(post("/api/users/{id}/reset-link", 9999).with(signedIn(admin)).with(csrf()))
+        mvc.perform(post("/api/users/{id}/reset-link", 9999).with(as(admin)).with(csrf()))
                 .andExpect(status().isNotFound());
     }
 
     @Test
     void statusRequestsAreValidated() throws Exception {
         mvc.perform(patch("/api/users/{id}/status", employee.userId()).contentType(MediaType.APPLICATION_JSON)
-                        .content("{}").with(signedIn(admin)).with(csrf()))
+                        .content("{}").with(as(admin)).with(csrf()))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.errors.active").value("Choose whether the account is active."));
-        mvc.perform(setStatus(9999, false).with(signedIn(admin)).with(csrf())).andExpect(status().isNotFound());
+        mvc.perform(setStatus(9999, false).with(as(admin)).with(csrf())).andExpect(status().isNotFound());
     }
 }

@@ -68,7 +68,7 @@ class EmployeeManagementIT extends MailingIntegrationTest {
     }
 
     private ResultActions create(Person caller, String body) throws Exception {
-        return mvc.perform(post("/api/employees").with(signedIn(caller)).with(csrf())
+        return mvc.perform(post("/api/employees").with(as(caller)).with(csrf())
                 .contentType(MediaType.APPLICATION_JSON).content(body));
     }
 
@@ -90,7 +90,7 @@ class EmployeeManagementIT extends MailingIntegrationTest {
                         policy, schedule, version);
         ObjectNode merged = (ObjectNode) json.readTree(body);
         merged.setAll((ObjectNode) json.readTree("{" + changes + "}"));
-        return mvc.perform(put("/api/employees/{id}", target.employeeId()).with(signedIn(caller)).with(csrf())
+        return mvc.perform(put("/api/employees/{id}", target.employeeId()).with(as(caller)).with(csrf())
                 .contentType(MediaType.APPLICATION_JSON).content(merged.toString()));
     }
 
@@ -297,7 +297,7 @@ class EmployeeManagementIT extends MailingIntegrationTest {
                 .andExpect(jsonPath("$.detail").value("Choose an active leave policy."));
         update(hr, employee, "\"departmentId\":" + sales.getId() + ",\"workScheduleId\":9999")
                 .andExpect(jsonPath("$.detail").value("Choose an existing work schedule."));
-        mvc.perform(put("/api/employees/{id}", 9999).with(signedIn(hr)).with(csrf())
+        mvc.perform(put("/api/employees/{id}", 9999).with(as(hr)).with(csrf())
                         .contentType(MediaType.APPLICATION_JSON).content(newEmployee(",\"leavePolicyId\":1,"
                                 + "\"workScheduleId\":1,\"version\":0")))
                 .andExpect(status().isNotFound());

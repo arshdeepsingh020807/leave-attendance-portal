@@ -15,12 +15,12 @@ import org.junit.jupiter.api.Test;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.ResultActions;
 
-import com.leavedesk.auth.SignedInIntegrationTest;
 import com.leavedesk.department.Department;
+import com.leavedesk.support.IntegrationTest;
 import com.leavedesk.support.TestData.Person;
 import com.leavedesk.user.Role;
 
-class EmployeeRecordIT extends SignedInIntegrationTest {
+class EmployeeRecordIT extends IntegrationTest {
 
     private Department engineering;
     private Person hr;
@@ -40,7 +40,7 @@ class EmployeeRecordIT extends SignedInIntegrationTest {
     }
 
     private ResultActions view(Person viewer, Person target) throws Exception {
-        return mvc.perform(get("/api/employees/{id}", target.employeeId()).with(signedIn(viewer)));
+        return mvc.perform(get("/api/employees/{id}", target.employeeId()).with(as(viewer)));
     }
 
     private int version(Person person) {
@@ -97,7 +97,7 @@ class EmployeeRecordIT extends SignedInIntegrationTest {
 
     @Test
     void unknownEmployeesAreNotFoundAndSignInIsRequired() throws Exception {
-        mvc.perform(get("/api/employees/{id}", 9999).with(signedIn(hr))).andExpect(status().isNotFound());
+        mvc.perform(get("/api/employees/{id}", 9999).with(as(hr))).andExpect(status().isNotFound());
         mvc.perform(get("/api/employees/{id}", report.employeeId())).andExpect(status().isUnauthorized());
     }
 
@@ -108,7 +108,7 @@ class EmployeeRecordIT extends SignedInIntegrationTest {
         Person formerManager = data.employee(engineering, null, Role.MANAGER);
         jdbc.sql("UPDATE employee SET status = 'INACTIVE' WHERE id = ?").param(formerManager.employeeId()).update();
 
-        mvc.perform(get("/api/lookups").with(signedIn(colleague)))
+        mvc.perform(get("/api/lookups").with(as(colleague)))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.departments[*].code", contains("ENG")))
                 .andExpect(jsonPath("$.departments[0].name").value("Engineering"))
@@ -120,7 +120,7 @@ class EmployeeRecordIT extends SignedInIntegrationTest {
     @Test
     @Tag("REQ-EMP-03")
     void theProfileShowsTheSignedInEmployeesOwnRecord() throws Exception {
-        mvc.perform(get("/api/me/profile").with(signedIn(report)))
+        mvc.perform(get("/api/me/profile").with(as(report)))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.employeeId").value(report.employeeId()))
                 .andExpect(jsonPath("$.email").value(report.email()))
@@ -132,7 +132,7 @@ class EmployeeRecordIT extends SignedInIntegrationTest {
     }
 
     private ResultActions updateProfile(Person person, String fields) throws Exception {
-        return mvc.perform(put("/api/me/profile").with(signedIn(person)).with(csrf())
+        return mvc.perform(put("/api/me/profile").with(as(person)).with(csrf())
                 .contentType(MediaType.APPLICATION_JSON).content("{" + fields + "}"));
     }
 

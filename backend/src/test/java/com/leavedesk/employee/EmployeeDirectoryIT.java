@@ -15,15 +15,15 @@ import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 
-import com.leavedesk.auth.SignedInIntegrationTest;
 import com.leavedesk.department.Department;
+import com.leavedesk.support.IntegrationTest;
 import com.leavedesk.support.TestData.Person;
 import com.leavedesk.user.Role;
 
 import jakarta.persistence.EntityManagerFactory;
 
 @Tag("REQ-EMP-02")
-class EmployeeDirectoryIT extends SignedInIntegrationTest {
+class EmployeeDirectoryIT extends IntegrationTest {
 
     @Autowired
     private EntityManagerFactory entityManagerFactory;
@@ -60,7 +60,7 @@ class EmployeeDirectoryIT extends SignedInIntegrationTest {
 
     @Test
     void listsActiveEmployeesByNameWithDepartmentAndManager() throws Exception {
-        mvc.perform(get("/api/employees").with(signedIn(asha)))
+        mvc.perform(get("/api/employees").with(as(asha)))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.items[*].name", contains("Asha Verma", "Hema Rao", "Mohan Das", "Ravi Kumar_100%")))
                 .andExpect(jsonPath("$.items[0].id").value(asha.employeeId()))
@@ -79,68 +79,68 @@ class EmployeeDirectoryIT extends SignedInIntegrationTest {
 
     @Test
     void searchesNameEmailAndCodeIgnoringCase() throws Exception {
-        mvc.perform(get("/api/employees").param("q", "ASHA ver").with(signedIn(ravi)))
+        mvc.perform(get("/api/employees").param("q", "ASHA ver").with(as(ravi)))
                 .andExpect(jsonPath("$.items[*].name", contains("Asha Verma")));
-        mvc.perform(get("/api/employees").param("q", ravi.email().toUpperCase()).with(signedIn(ravi)))
+        mvc.perform(get("/api/employees").param("q", ravi.email().toUpperCase()).with(as(ravi)))
                 .andExpect(jsonPath("$.items[*].name", contains("Ravi Kumar_100%")));
         mvc.perform(get("/api/employees").param("q", manager.employee().getEmployeeCode().toLowerCase())
-                        .with(signedIn(ravi)))
+                        .with(as(ravi)))
                 .andExpect(jsonPath("$.items[*].name", contains("Mohan Das")));
     }
 
     @Test
     @Tag("REQ-RBAC-07")
     void wildcardsInTheSearchAreLiteral() throws Exception {
-        mvc.perform(get("/api/employees").param("q", "_100%").with(signedIn(ravi)))
+        mvc.perform(get("/api/employees").param("q", "_100%").with(as(ravi)))
                 .andExpect(jsonPath("$.items[*].name", contains("Ravi Kumar_100%")));
-        mvc.perform(get("/api/employees").param("q", "%").with(signedIn(ravi)))
+        mvc.perform(get("/api/employees").param("q", "%").with(as(ravi)))
                 .andExpect(jsonPath("$.items[*].name", contains("Ravi Kumar_100%")));
-        mvc.perform(get("/api/employees").param("q", "a_h").with(signedIn(ravi)))
+        mvc.perform(get("/api/employees").param("q", "a_h").with(as(ravi)))
                 .andExpect(jsonPath("$.totalItems").value(0));
     }
 
     @Test
     void filtersByDepartmentAndManager() throws Exception {
-        mvc.perform(get("/api/employees").param("departmentId", sales.getId().toString()).with(signedIn(asha)))
+        mvc.perform(get("/api/employees").param("departmentId", sales.getId().toString()).with(as(asha)))
                 .andExpect(jsonPath("$.items[*].name", contains("Hema Rao", "Ravi Kumar_100%")));
         mvc.perform(get("/api/employees").param("managerId", String.valueOf(manager.employeeId()))
-                        .param("departmentId", engineering.getId().toString()).with(signedIn(asha)))
+                        .param("departmentId", engineering.getId().toString()).with(as(asha)))
                 .andExpect(jsonPath("$.items[*].name", contains("Asha Verma")));
     }
 
     @Test
     @Tag("REQ-RBAC-02")
     void inactiveEmployeesAreListedOnlyForThoseWhoMayViewEveryone() throws Exception {
-        mvc.perform(get("/api/employees").param("status", "INACTIVE").with(signedIn(hr)))
+        mvc.perform(get("/api/employees").param("status", "INACTIVE").with(as(hr)))
                 .andExpect(jsonPath("$.items[*].name", contains("Lena Out")))
                 .andExpect(jsonPath("$.items[0].status").value("INACTIVE"));
-        mvc.perform(get("/api/employees").param("status", "ALL").with(signedIn(hr)))
+        mvc.perform(get("/api/employees").param("status", "ALL").with(as(hr)))
                 .andExpect(jsonPath("$.totalItems").value(5));
         for (Person caller : new Person[] {asha, manager}) {
-            mvc.perform(get("/api/employees").param("status", "INACTIVE").with(signedIn(caller)))
+            mvc.perform(get("/api/employees").param("status", "INACTIVE").with(as(caller)))
                     .andExpect(status().isForbidden());
-            mvc.perform(get("/api/employees").param("status", "ALL").with(signedIn(caller)))
+            mvc.perform(get("/api/employees").param("status", "ALL").with(as(caller)))
                     .andExpect(status().isForbidden());
         }
-        mvc.perform(get("/api/employees").with(signedIn(asha)))
+        mvc.perform(get("/api/employees").with(as(asha)))
                 .andExpect(jsonPath("$.items[*].name", not(hasItem("Lena Out"))));
     }
 
     @Test
     void sortsOnWhitelistedFieldsAndPages() throws Exception {
         jdbc.sql("UPDATE employee SET joining_date = DATE '2020-01-01' + (id::int) WHERE TRUE").update();
-        mvc.perform(get("/api/employees").param("sort", "joiningDate,desc").param("size", "3").with(signedIn(asha)))
+        mvc.perform(get("/api/employees").param("sort", "joiningDate,desc").param("size", "3").with(as(asha)))
                 .andExpect(jsonPath("$.items[*].name", contains("Ravi Kumar_100%", "Asha Verma", "Mohan Das")))
                 .andExpect(jsonPath("$.totalPages").value(2));
         mvc.perform(get("/api/employees").param("sort", "department").param("page", "1").param("size", "2")
-                        .with(signedIn(asha)))
+                        .with(as(asha)))
                 .andExpect(jsonPath("$.items[*].name", contains("Ravi Kumar_100%", "Hema Rao")));
-        mvc.perform(get("/api/employees").param("sort", "code,desc").with(signedIn(asha)))
+        mvc.perform(get("/api/employees").param("sort", "code,desc").with(as(asha)))
                 .andExpect(jsonPath("$.items[0].name").value("Ravi Kumar_100%"));
-        mvc.perform(get("/api/employees").param("sort", "phone").with(signedIn(asha)))
+        mvc.perform(get("/api/employees").param("sort", "phone").with(as(asha)))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.code").value("VALIDATION_FAILED"));
-        mvc.perform(get("/api/employees").param("status", "GONE").with(signedIn(asha)))
+        mvc.perform(get("/api/employees").param("status", "GONE").with(as(asha)))
                 .andExpect(status().isBadRequest());
     }
 
@@ -151,11 +151,11 @@ class EmployeeDirectoryIT extends SignedInIntegrationTest {
 
     @Test
     void theDirectoryUsesAFixedNumberOfQueriesWhateverThePageHolds() throws Exception {
-        long small = statementsFor(() -> mvc.perform(get("/api/employees").param("size", "3").with(signedIn(hr))));
+        long small = statementsFor(() -> mvc.perform(get("/api/employees").param("size", "3").with(as(hr))));
         for (int i = 0; i < 12; i++) {
             data.employee(i % 2 == 0 ? engineering : sales, i % 3 == 0 ? manager : null);
         }
-        long large = statementsFor(() -> mvc.perform(get("/api/employees").param("size", "10").with(signedIn(hr))));
+        long large = statementsFor(() -> mvc.perform(get("/api/employees").param("size", "10").with(as(hr))));
         assertThat(large).isEqualTo(small).isLessThanOrEqualTo(3);
     }
 
