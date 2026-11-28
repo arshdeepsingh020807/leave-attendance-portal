@@ -64,6 +64,8 @@ class PasswordPolicyTest {
     @Test
     void anAddressWithoutAtSignIsComparedWhole() {
         assertThat(PasswordPolicy.violation("Big-Robert-2024", "robert")).contains(EMAIL_NAME);
+        // An address starting with @ has an empty name, which is too short to check.
+        assertThat(PasswordPolicy.violation("Pass-@abc-1234", "@abc")).isEmpty();
     }
 
     @ParameterizedTest
