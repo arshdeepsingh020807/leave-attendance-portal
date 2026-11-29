@@ -122,7 +122,7 @@ export function DataTable<T>({
       {showError ? (
         <ErrorState message={error?.message} onRetry={onRetry} />
       ) : (
-        <div role="region" aria-label={caption} tabIndex={0} className="overflow-x-auto">
+        <div role="region" aria-label={caption} tabIndex={0} className="relative overflow-x-auto">
           <table aria-busy={loading || undefined} className="w-full border-collapse text-base">
             <caption className="sr-only">{caption}</caption>
             <thead>

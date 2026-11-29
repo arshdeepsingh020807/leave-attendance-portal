@@ -95,7 +95,7 @@ function RulesTable({ rules }: { rules: PolicyRule[] }) {
   const today = todayIso();
   if (rules.length === 0) return <p className="px-5 py-6 text-base text-text-muted">No rules yet. Add a rule version for each leave type this policy grants.</p>;
   return (
-    <div role="region" aria-label="Rules" tabIndex={0} className="overflow-x-auto">
+    <div role="region" aria-label="Rules" tabIndex={0} className="relative overflow-x-auto">
       <table className="w-full min-w-[40rem] table-fixed text-base">
         <colgroup>
           <col className="w-[24%]" />
