@@ -9,7 +9,7 @@ RUN npm ci --no-audit --no-fund
 COPY frontend/ ./
 RUN npm run build
 
-FROM eclipse-temurin:21-jdk-noble@sha256:dc333cdac241f073941f043792f2a2f9b790bfe7cd98ef2843c08880986708de AS backend
+FROM eclipse-temurin:24-jdk-noble@sha256:dacac8e9a0df0d2bd24e702b4431132875c249930b70555ebd7ca285b5bee684 AS backend
 WORKDIR /build
 COPY backend/.mvn/ .mvn/
 COPY backend/mvnw backend/pom.xml ./
@@ -20,7 +20,7 @@ COPY --from=frontend /build/frontend/dist/ src/main/resources/static/
 RUN ./mvnw -B -q -Dmaven.test.skip=true package \
     && java -Djarmode=tools -jar target/leavedesk.jar extract --layers --launcher --destination /build/extracted
 
-FROM eclipse-temurin:21-jre-noble@sha256:54999a956a8bf8be9af0052790a6a832bf91a62fad3199fd194c3cc28057fc62
+FROM eclipse-temurin:24-jre-noble@sha256:b416d02335e702b0403ff280de9475a3348e29382285969c9d4e17862ce632e7
 RUN groupadd --system --gid 10001 leavedesk \
     && useradd --system --uid 10001 --gid leavedesk --no-create-home --shell /usr/sbin/nologin leavedesk
 WORKDIR /app
