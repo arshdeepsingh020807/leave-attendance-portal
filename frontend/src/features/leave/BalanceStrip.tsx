@@ -35,8 +35,8 @@ function BalanceCard({ balance }: { balance: Balance }) {
       ) : (
         <div>
           <p className="text-xl font-semibold tracking-tight text-text tabular-nums">
-            {formatNumber(balance.available)}
-            <span className="ml-1 text-base font-normal text-text-muted">of {formatNumber(entitled)}</span>
+            {formatNumber(balance.available)}{' '}
+            <span className="text-base font-normal text-text-muted">of {formatNumber(entitled)}</span>
           </p>
           <p className="text-sm text-text-muted">days available</p>
         </div>
