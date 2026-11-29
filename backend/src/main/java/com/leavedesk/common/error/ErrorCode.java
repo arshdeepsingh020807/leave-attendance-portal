@@ -29,7 +29,10 @@ public enum ErrorCode {
     NO_MANAGER(HttpStatus.UNPROCESSABLE_CONTENT, "You have no reporting manager. Ask HR to assign one."),
     WRONG_PASSWORD(HttpStatus.UNPROCESSABLE_CONTENT, "The current password is incorrect."),
     RATE_LIMITED(HttpStatus.TOO_MANY_REQUESTS, "Too many attempts. Try again later."),
-    INTERNAL(HttpStatus.INTERNAL_SERVER_ERROR, "Something went wrong on our side.");
+    INTERNAL(HttpStatus.INTERNAL_SERVER_ERROR, "Something went wrong on our side."),
+    INVALID_DATE_RANGE(HttpStatus.UNPROCESSABLE_CONTENT,
+            "Choose a start date on or before the end date, at most 366 days apart."),
+    REPORT_TOO_LARGE(HttpStatus.UNPROCESSABLE_CONTENT, "This report is too large. Narrow the dates or filters.");
 
     private final HttpStatus status;
     private final String defaultMessage;
