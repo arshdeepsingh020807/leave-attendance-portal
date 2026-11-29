@@ -132,11 +132,17 @@ test('[REQ-UI-08] [REQ-UI-03] [REQ-E2E-01] the leave golden path works with the 
   await expect(casual).toHaveAttribute('data-highlighted');
   await page.keyboard.press('Enter');
   await expect(type).toContainText('Casual leave');
+  // The select hands focus back to its trigger after it closes; Tab before that would start from the page body.
+  await expect(type).toBeFocused();
 
   await page.keyboard.press('Tab');
   await expect(page.getByLabel(/Start date/)).toBeFocused();
+  // Date inputs order their fields by the browser's locale (day first in en-IN, month first elsewhere).
   const [year, month, date] = day!.split('-');
-  await page.keyboard.type(`${date}${month}${year}`);
+  const order = await page.evaluate(() =>
+    new Intl.DateTimeFormat(navigator.language).formatToParts(new Date(2026, 11, 31))
+      .map((part) => part.type).filter((type) => type === 'day' || type === 'month' || type === 'year'));
+  await page.keyboard.type(order.map((type) => ({ day: date, month, year })[type]).join(''));
   await expect(page.getByLabel(/Start date/)).toHaveValue(day!);
   await expect(page.getByLabel(/End date/)).toHaveValue(day!);
 
