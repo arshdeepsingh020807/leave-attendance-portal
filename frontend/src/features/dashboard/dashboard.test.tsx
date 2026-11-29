@@ -81,8 +81,6 @@ describe('My day', () => {
     expect(await screen.findByRole('heading', { level: 1, name: 'Good afternoon, Priya' })).toBeInTheDocument();
     // The greeting can render from the device clock before the data arrives; wait for the data itself.
     await screen.findByRole('heading', { name: 'Leave balance' });
-
-    await screen.findByRole('heading', { name: 'Leave balance' });
     const balance = card('Leave balance');
     expect(balance).toHaveTextContent('Casual leave5.5 of 11 left');
     expect(balance).toHaveTextContent('1 day awaiting approval');
