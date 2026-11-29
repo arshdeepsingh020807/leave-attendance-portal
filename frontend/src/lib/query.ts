@@ -33,4 +33,15 @@ export const queryKeys = {
     unreadCount: ['notifications', 'unread-count'] as const,
     list: (params: NotificationListParams) => ['notifications', 'list', params] as const,
   },
+  dashboard: {
+    all: ['dashboard'] as const,
+    view: (view: 'employee' | 'manager' | 'hr' | 'admin') => ['dashboard', view] as const,
+  },
+  reports: {
+    available: ['reports', 'available'] as const,
+    preview: (type: string, params: Record<string, string | number>) => ['reports', 'preview', type, params] as const,
+    lookups: ['reports', 'lookups'] as const,
+    leaveTypes: ['reports', 'leave-types'] as const,
+    employees: (params: Record<string, string | number>) => ['reports', 'employees', params] as const,
+  },
 };
