@@ -27,10 +27,13 @@ const UNITS: [Intl.RelativeTimeFormatUnit, number][] = [
   ['minute', 60],
 ];
 
-/** "5 minutes ago", "yesterday"; falls back to the full date after four weeks. */
+/**
+ * "5 minutes ago", "yesterday" for past events; falls back to the full date after four weeks. A timestamp slightly
+ * ahead of the browser clock (server and device clocks differ) reads "just now", never "in 17 minutes".
+ */
 export function formatRelative(instant: string, now: number = Date.now()): string {
-  const seconds = (new Date(instant).getTime() - now) / 1000;
-  const abs = Math.abs(seconds);
+  const seconds = Math.min(0, (new Date(instant).getTime() - now) / 1000);
+  const abs = -seconds;
   if (abs < 60) return 'just now';
   if (abs >= 4 * 604_800) return formatDateTime(instant);
   const [unit, size] = UNITS.find(([, length]) => abs >= length) ?? ['minute', 60];
