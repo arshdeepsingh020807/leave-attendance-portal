@@ -158,7 +158,7 @@ describe('route guards and status pages', () => {
     expect(await screen.findByText('LeaveDesk could not start', {}, { timeout: 4000 })).toBeInTheDocument();
     fail = false;
     await userEvent.click(screen.getByRole('button', { name: 'Try again' }));
-    expect(await screen.findByRole('heading', { name: 'Welcome, Priya' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Good morning, Priya' })).toBeInTheDocument();
   });
 
   it('[REQ-UI-09] a crashing page renders the application error page', async () => {
@@ -189,7 +189,7 @@ describe('command palette', () => {
     server.use(searchHandler(log));
     const user = userEvent.setup();
     const { router } = renderApp('/', makeUser());
-    await screen.findByRole('heading', { name: 'Welcome, Priya' });
+    await screen.findByRole('heading', { name: 'Good morning, Priya' });
 
     await user.keyboard('{Control>}k{/Control}');
     const input = await screen.findByRole('combobox', { name: 'Search pages, people and departments' });

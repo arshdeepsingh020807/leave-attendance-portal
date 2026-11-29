@@ -1,14 +1,15 @@
-import { adminFeature } from '@/features/admin/routes';
-import { attendanceFeature } from '@/features/attendance/routes';
 import { accountFeature } from '@/features/account/routes';
+import { adminFeature } from '@/features/admin/routes';
 import { approvalsFeature } from '@/features/approvals/routes';
+import { attendanceFeature } from '@/features/attendance/routes';
 import { calendarFeature } from '@/features/calendar/routes';
+import { dashboardFeature } from '@/features/dashboard/routes';
 import { holidaysFeature } from '@/features/holidays/routes';
-import { homeFeature } from '@/features/home/routes';
 import { leaveFeature } from '@/features/leave/routes';
 import { leaveAdminFeature } from '@/features/leave-admin/routes';
 import { notificationsFeature } from '@/features/notifications/routes';
 import { peopleFeature } from '@/features/people/routes';
+import { reportsFeature } from '@/features/reports/routes';
 import type { Feature } from './types';
 
 /**
@@ -16,7 +17,7 @@ import type { Feature } from './types';
  * then import it here and add it to this list.
  */
 export const features: readonly Feature[] = [
-  homeFeature,
+  dashboardFeature,
   leaveFeature,
   calendarFeature,
   holidaysFeature,
@@ -24,6 +25,7 @@ export const features: readonly Feature[] = [
   leaveAdminFeature,
   attendanceFeature,
   peopleFeature,
+  reportsFeature,
   adminFeature,
   notificationsFeature,
   accountFeature,

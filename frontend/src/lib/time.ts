@@ -19,3 +19,8 @@ export function orgToday(): string {
 }
 
 export const orgYear = (): number => Number(orgToday().slice(0, 4));
+
+/** The hour of the day (0–23) in the organisation's time zone. */
+export function orgHour(): number {
+  return Number(new Intl.DateTimeFormat('en-GB', { timeZone: zone, hour: '2-digit', hourCycle: 'h23' }).format(orgNow()));
+}
