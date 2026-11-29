@@ -31,6 +31,16 @@ function useServerNow(serverTime: string, receivedAt: number): number {
   return second * 1000 + (Date.parse(serverTime) - receivedAt);
 }
 
+/** Minutes past midnight in the organisation's time zone right now, read from the offset in `serverTime`. */
+function orgMinutesNow(serverTime: string, receivedAt: number): number {
+  const offset = /([+-])(\d{2}):(\d{2})$/.exec(serverTime);
+  const offsetMinutes = offset ? (offset[1] === '-' ? -1 : 1) * (Number(offset[2]) * 60 + Number(offset[3])) : 0;
+  const nowMinutes = Math.floor((Date.parse(serverTime) + (Date.now() - receivedAt)) / 60_000) + offsetMinutes;
+  return ((nowMinutes % 1440) + 1440) % 1440;
+}
+
+const minutesOf = (time: string) => Number(time.slice(0, 2)) * 60 + Number(time.slice(3, 5));
+
 function LiveTimer({ today, receivedAt }: { today: TodayStatus; receivedAt: number }) {
   const now = useServerNow(today.serverTime, receivedAt);
   const record = today.record;
@@ -111,6 +121,13 @@ function TodayCard({ today, receivedAt }: { today: TodayStatus; receivedAt: numb
     }
   };
 
+  // Warn only when it really is early: a working day without afternoon leave, before the scheduled end.
+  const leavingEarly =
+    confirmOut &&
+    today.dayKind === 'WORKING' &&
+    today.leave?.session !== 'SECOND_HALF' &&
+    orgMinutesNow(today.serverTime, receivedAt) < minutesOf(schedule.endTime);
+
   const status = record?.status ?? (today.dayKind === 'WORKING' && !today.leave ? 'NOT_CHECKED_IN' : undefined);
 
   return (
@@ -170,7 +187,11 @@ function TodayCard({ today, receivedAt }: { today: TodayStatus; receivedAt: numb
         onOpenChange={setConfirmOut}
         tone="primary"
         title="Check out for today?"
-        description={`You cannot check in again today. Leaving before ${hhmm(schedule.endTime)} is recorded as an early departure.`}
+        description={
+          leavingEarly
+            ? `You cannot check in again today. It is before ${hhmm(schedule.endTime)}, so this is recorded as an early departure.`
+            : 'You cannot check in again today.'
+        }
         confirmLabel="Check out"
         onConfirm={checkOut}
       />

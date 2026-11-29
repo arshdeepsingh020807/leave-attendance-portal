@@ -118,6 +118,16 @@ describe('my attendance', () => {
     expect(await screen.findByRole('button', { name: 'Check out' })).toBeInTheDocument();
   });
 
+  it('[REQ-ATT-03] does not warn about leaving early after the scheduled end', async () => {
+    serve(today({ record: open, canCheckIn: false, canCheckOut: true, serverTime: '2026-11-27T18:45:00+05:30' }));
+    const user = userEvent.setup();
+    renderApp('/attendance', makeUser());
+    await user.click(await screen.findByRole('button', { name: 'Check out' }));
+    const dialog = await screen.findByRole('alertdialog', { name: 'Check out for today?' });
+    expect(dialog).toHaveTextContent('You cannot check in again today.');
+    expect(dialog).not.toHaveTextContent('early departure');
+  });
+
   it('[REQ-ATT-02] asks for confirmation before checking out and shows the worked time', async () => {
     const state = serve(today({ record: open, canCheckIn: false, canCheckOut: true }));
     let posted = false;
@@ -132,7 +142,7 @@ describe('my attendance', () => {
     renderApp('/attendance', makeUser());
     await user.click(await screen.findByRole('button', { name: 'Check out' }));
     const dialog = await screen.findByRole('alertdialog', { name: 'Check out for today?' });
-    expect(dialog).toHaveTextContent('Leaving before 18:30 is recorded as an early departure.');
+    expect(dialog).toHaveTextContent('It is before 18:30, so this is recorded as an early departure.');
     expect(posted).toBe(false);
     await user.click(within(dialog).getByRole('button', { name: 'Check out' }));
     expect(await screen.findByText('Checked out at 18:45')).toBeInTheDocument();
