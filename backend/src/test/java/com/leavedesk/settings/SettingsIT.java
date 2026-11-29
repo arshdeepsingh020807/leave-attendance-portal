@@ -82,6 +82,18 @@ class SettingsIT extends IntegrationTest {
     }
 
     @Test
+    void namesAreTrimmedAndABlankOrMissingAddressIsStoredAsNone() throws Exception {
+        save(admin, VALID.replace("\"Acme India\"", "\"  Acme India  \"").replace("\"Pune\"", "\"   \""))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.name").value("Acme India"))
+                .andExpect(jsonPath("$.address").doesNotExist());
+        save(admin, VALID.replace("\"address\":\"Pune\",", "").replace("\"version\":0", "\"version\":1"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.address").doesNotExist());
+        assertThat(jdbc.sql("SELECT address FROM org_setting").query(String.class).optional()).isEmpty();
+    }
+
+    @Test
     void aStaleVersionIsRejected() throws Exception {
         save(admin, VALID).andExpect(status().isOk());
         save(admin, VALID).andExpect(status().isConflict()).andExpect(jsonPath("$.code").value("STALE_VERSION"));
