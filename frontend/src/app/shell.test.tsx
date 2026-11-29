@@ -209,7 +209,7 @@ describe('command palette', () => {
     await user.keyboard('{ArrowUp}{Enter}');
 
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
-    expect(router.state.location.pathname).toBe('/employees/5');
+    await waitFor(() => expect(router.state.location.pathname).toBe('/employees/5'));
   });
 
   it('[REQ-UI-03] shows page shortcuts filtered by permission and by the typed text', async () => {
