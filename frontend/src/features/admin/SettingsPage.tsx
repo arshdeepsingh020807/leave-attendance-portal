@@ -16,7 +16,7 @@ import { api, ApiError } from '@/lib/api';
 import { applyServerErrors } from '@/lib/forms';
 import { queryKeys } from '@/lib/query';
 import { useSingleFlight } from '@/lib/utils';
-import { Combobox, type ComboOption } from '@/features/people/Combobox';
+import { Combobox, type ComboOption } from '@/components/ui/Combobox';
 
 interface Settings {
   name: string;

@@ -22,7 +22,8 @@ import { queryKeys } from '@/lib/query';
 import { useSingleFlight } from '@/lib/utils';
 import { useBalances, useLedger, type Balance, type LedgerEntry, type LedgerEntryType } from './api';
 import { formatDays, formatNumber, TypeName } from './display';
-import { EmployeePicker, type PickedEmployee } from './EmployeePicker';
+import { EmployeePicker } from '@/features/people/EmployeePicker';
+import type { DirectoryEntry } from '@/features/people/api';
 import { LeaveTabs } from './LeaveTabs';
 import { leavePaths } from './paths';
 
@@ -123,7 +124,7 @@ type AdjustValues = z.infer<typeof adjustSchema>;
 function AdjustDialog({ open, onOpenChange, employee, year, balances }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  employee: PickedEmployee;
+  employee: DirectoryEntry;
   year: number;
   balances: Balance[];
 }) {
@@ -215,7 +216,7 @@ export function BalancesPage() {
   const canAdjust = usePermission('BALANCE_ADJUST');
   const current = new Date().getFullYear();
   const [year, setYear] = useState(current);
-  const [employee, setEmployee] = useState<PickedEmployee | null>(null);
+  const [employee, setEmployee] = useState<DirectoryEntry | null>(null);
   const [ledgerFor, setLedgerFor] = useState<Balance | null>(null);
   const [adjusting, setAdjusting] = useState(false);
   const other = employee && employee.id !== user.employeeId ? employee : null;
@@ -280,7 +281,7 @@ export function BalancesPage() {
             <span aria-hidden="true" className="text-sm font-medium text-text">
               Employee
             </span>
-            <EmployeePicker label="Employee" value={employee} onChange={setEmployee} />
+            <EmployeePicker aria-label="Employee" value={employee} onChange={setEmployee} />
           </div>
         )}
         {other && (

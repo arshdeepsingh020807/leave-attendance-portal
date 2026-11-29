@@ -46,7 +46,6 @@ export const queryKeys = {
     queue: ['leave', 'approvals'] as const,
     policies: ['leave', 'policies'] as const,
     compOff: (list: 'mine' | 'queue', params: object) => ['leave', 'comp-off', list, params] as const,
-    employeeSearch: (term: string) => ['leave', 'employee-search', term] as const,
   },
   calendar: {
     all: ['calendar'] as const,

@@ -24,7 +24,7 @@ describe('leave balances', () => {
     renderApp('/leave/balances', makeUser());
     const table = await screen.findByRole('table', { name: /Leave balances for/ });
     expect(await within(table).findByText('Not tracked')).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: /Employee:/ })).not.toBeInTheDocument();
+    expect(screen.queryByRole('combobox', { name: 'Employee' })).not.toBeInTheDocument();
 
     await user.click(within(table).getByRole('button', { name: 'View ledger for Earned leave' }));
     const drawer = await screen.findByRole('dialog', { name: /Earned leave/ });
@@ -56,7 +56,7 @@ describe('leave balances', () => {
     renderApp('/leave/balances', makeUser('HR'));
     expect(screen.queryByRole('button', { name: 'Adjust balance' })).not.toBeInTheDocument();
 
-    await user.click(await screen.findByRole('button', { name: /Employee:/ }));
+    await user.click(await screen.findByRole('combobox', { name: 'Employee' }));
     await user.keyboard('Ravi');
     await user.click(await screen.findByRole('option', { name: /Ravi Kumar/ }));
     await waitFor(() => expect(requested.at(-1)).toMatch(/^employeeId=14&year=\d{4}$/));
@@ -92,7 +92,7 @@ describe('leave balances', () => {
     );
     const user = userEvent.setup();
     renderApp('/leave/balances', makeUser('HR'));
-    await user.click(await screen.findByRole('button', { name: /Employee:/ }));
+    await user.click(await screen.findByRole('combobox', { name: 'Employee' }));
     await user.click(await screen.findByRole('option', { name: /Ravi Kumar/ }));
     await user.click(await screen.findByRole('button', { name: 'Adjust balance' }));
     const dialog = await screen.findByRole('dialog', { name: 'Adjust balance' });

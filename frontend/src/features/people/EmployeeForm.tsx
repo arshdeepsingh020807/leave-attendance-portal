@@ -14,7 +14,7 @@ import { ApiError } from '@/lib/api';
 import { applyServerErrors } from '@/lib/forms';
 import { useSingleFlight } from '@/lib/utils';
 import { EMPLOYMENT_TYPES, useLookups, type EmployeeView, type EmploymentType } from './api';
-import { Combobox } from './Combobox';
+import { Combobox } from '@/components/ui/Combobox';
 
 const DEFAULT = 'default';
 
