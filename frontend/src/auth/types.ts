@@ -35,6 +35,10 @@ export interface MeResponse {
   roles: Role[];
   permissions: Permission[];
   mustChangePassword: boolean;
+  /** The organisation's IANA time zone, such as Asia/Kolkata. */
+  timezone: string;
+  /** The server's current time with the organisation's UTC offset. */
+  serverTime: string;
 }
 
 export interface AuthConfig {

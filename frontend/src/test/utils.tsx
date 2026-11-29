@@ -51,6 +51,8 @@ export function makeUser(role: Role = 'EMPLOYEE', overrides: Partial<MeResponse>
     roles,
     permissions: [...new Set(roles.flatMap((r) => ROLE_PERMISSIONS[r]))],
     mustChangePassword: false,
+    timezone: 'Asia/Kolkata',
+    serverTime: new Date().toISOString(),
     ...overrides,
   };
 }

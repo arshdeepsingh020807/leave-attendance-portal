@@ -3,6 +3,7 @@ import { createContext, use, useCallback, useEffect, useMemo, useRef, type React
 import { useLocation, useNavigate } from 'react-router';
 import { api, ApiError, onSessionExpired, refreshCsrf } from '@/lib/api';
 import { queryKeys } from '@/lib/query';
+import { setOrgClock } from '@/lib/time';
 import { hasPermission, type MeResponse, type PermissionRequirement } from './types';
 
 interface AuthContextValue {
@@ -16,9 +17,14 @@ interface AuthContextValue {
 
 const AuthContext = createContext<AuthContextValue | null>(null);
 
+function synchronise(user: MeResponse): MeResponse {
+  setOrgClock(user.timezone, user.serverTime);
+  return user;
+}
+
 async function fetchMe(): Promise<MeResponse | null> {
   try {
-    return await api.get<MeResponse>('/api/auth/me');
+    return synchronise(await api.get<MeResponse>('/api/auth/me'));
   } catch (error) {
     if (error instanceof ApiError && error.status === 401) return null;
     throw error;
@@ -55,7 +61,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const signIn = useCallback(
     async (email: string, password: string) => {
       await refreshCsrf();
-      const user = await api.post<MeResponse>('/api/auth/login', { email, password });
+      const user = synchronise(await api.post<MeResponse>('/api/auth/login', { email, password }));
       // The server rotates the CSRF token at sign-in.
       await refreshCsrf();
       queryClient.setQueryData(queryKeys.me, user);

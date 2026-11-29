@@ -12,6 +12,7 @@ import { FormField } from '@/components/ui/FormField';
 import { DateInput, Textarea } from '@/components/ui/Input';
 import { useToast } from '@/components/ui/Toast';
 import { api, ApiError } from '@/lib/api';
+import { orgYear } from '@/lib/time';
 import { applyServerErrors } from '@/lib/forms';
 import { cn, useDebouncedValue, useSingleFlight } from '@/lib/utils';
 import {
@@ -171,7 +172,7 @@ function ApplyForm({ types }: { types: LeaveType[] }) {
   const invalidate = useInvalidateLeave();
   const [params] = useSearchParams();
   const [formError, setFormError] = useState<string | null>(null);
-  const year = new Date().getFullYear();
+  const year = orgYear();
   const balances = useBalances(user.employeeId, year, true);
   const start = params.get('start') ?? '';
   const form = useForm<Values>({

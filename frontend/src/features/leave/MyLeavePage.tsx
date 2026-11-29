@@ -3,6 +3,7 @@ import { Link } from 'react-router';
 import { useCurrentUser } from '@/auth/AuthProvider';
 import { Button } from '@/components/ui/Button';
 import { PageHeader } from '@/components/ui/Card';
+import { orgYear } from '@/lib/time';
 import { useBalances } from './api';
 import { BalanceStrip } from './BalanceStrip';
 import { LeaveRequestTable } from './LeaveRequestTable';
@@ -22,7 +23,7 @@ function ApplyButton() {
 
 export function MyLeavePage() {
   const user = useCurrentUser();
-  const year = new Date().getFullYear();
+  const year = orgYear();
   const balances = useBalances(user.employeeId, year, true);
   return (
     <>

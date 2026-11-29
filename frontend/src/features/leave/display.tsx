@@ -1,4 +1,5 @@
 import { StatusBadge, type Status } from '@/components/ui/Badge';
+import { orgToday } from '@/lib/time';
 import { cn } from '@/lib/utils';
 import type { LeaveItem, LeaveSession, LeaveStatus } from './api';
 
@@ -69,7 +70,8 @@ function toIso(date: Date): string {
   return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
 }
 
-export const todayIso = () => toIso(new Date());
+/** Today in the organisation's time zone (see lib/time). */
+export const todayIso = orgToday;
 
 export function addDays(iso: string, days: number): string {
   const date = toDate(iso);

@@ -69,7 +69,9 @@ class AuthIT extends IntegrationTest {
 
         mvc.perform(get("/api/auth/me").cookie(result.getResponse().getCookie("LDSESSION")))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.employeeId").value(manager.employeeId()));
+                .andExpect(jsonPath("$.employeeId").value(manager.employeeId()))
+                .andExpect(jsonPath("$.timezone").value("Asia/Kolkata"))
+                .andExpect(jsonPath("$.serverTime").value(org.hamcrest.Matchers.endsWith("+05:30")));
         assertThat(jdbc.sql("SELECT last_login_at IS NOT NULL FROM app_user WHERE id = ?").param(manager.userId())
                 .query(Boolean.class).single()).isTrue();
     }

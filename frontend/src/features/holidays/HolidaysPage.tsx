@@ -16,6 +16,7 @@ import { Menu, MenuContent, MenuItem, MenuTrigger } from '@/components/ui/Menu';
 import { Select } from '@/components/ui/Select';
 import { useToast } from '@/components/ui/Toast';
 import { api, ApiError } from '@/lib/api';
+import { orgYear } from '@/lib/time';
 import { applyServerErrors } from '@/lib/forms';
 import { queryKeys } from '@/lib/query';
 import { cn, useSingleFlight } from '@/lib/utils';
@@ -210,7 +211,7 @@ export function HolidaysPage() {
   const manage = usePermission('HOLIDAY_MANAGE');
   const toast = useToast();
   const invalidate = useInvalidateHolidays();
-  const current = new Date().getFullYear();
+  const current = orgYear();
   const [year, setYear] = useState(current);
   const [editing, setEditing] = useState<Holiday | null>(null);
   const [dialogOpen, setDialogOpen] = useState(false);

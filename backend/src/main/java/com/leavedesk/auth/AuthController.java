@@ -39,6 +39,7 @@ import com.leavedesk.common.security.AuthenticatedUser;
 import com.leavedesk.common.security.ClientIp;
 import com.leavedesk.common.security.Hashing;
 import com.leavedesk.common.security.LoginRateLimiter;
+import com.leavedesk.common.time.OrgTime;
 
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
@@ -54,12 +55,13 @@ class AuthController {
     private final AuditService audit;
     private final JdbcClient jdbc;
     private final Clock clock;
+    private final OrgTime time;
     private final CsrfAuthenticationStrategy csrfRotation;
     private final SecurityContextRepository contextRepository = new HttpSessionSecurityContextRepository();
     private final boolean mailEnabled;
 
     AuthController(AuthenticationManager authenticationManager, LoginRateLimiter rateLimiter, ClientIp clientIp,
-            AuditService audit, JdbcClient jdbc, Clock clock, CookieCsrfTokenRepository csrfTokens,
+            AuditService audit, JdbcClient jdbc, Clock clock, OrgTime time, CookieCsrfTokenRepository csrfTokens,
             @Value("${spring.mail.host:}") String mailHost) {
         this.authenticationManager = authenticationManager;
         this.rateLimiter = rateLimiter;
@@ -67,6 +69,7 @@ class AuthController {
         this.audit = audit;
         this.jdbc = jdbc;
         this.clock = clock;
+        this.time = time;
         this.csrfRotation = new CsrfAuthenticationStrategy(csrfTokens);
         this.mailEnabled = !mailHost.isBlank();
     }
@@ -138,7 +141,8 @@ class AuthController {
                 .param(user.employeeId())
                 .query((rs, n) -> new MeResponse(user.userId(), user.employeeId(), user.email(), user.displayName(),
                         rs.getString("designation"), rs.getString("department"), user.roles(), user.permissions(),
-                        rs.getBoolean("must_change_password")))
+                        rs.getBoolean("must_change_password"), time.zone().getId(),
+                        time.zoned(time.now()).toOffsetDateTime()))
                 .single();
     }
 }

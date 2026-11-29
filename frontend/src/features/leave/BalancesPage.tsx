@@ -16,6 +16,7 @@ import { Input, Textarea } from '@/components/ui/Input';
 import { Select } from '@/components/ui/Select';
 import { useToast } from '@/components/ui/Toast';
 import { api } from '@/lib/api';
+import { orgYear } from '@/lib/time';
 import { formatDateTime } from '@/lib/format';
 import { applyServerErrors } from '@/lib/forms';
 import { queryKeys } from '@/lib/query';
@@ -214,7 +215,7 @@ export function BalancesPage() {
   const user = useCurrentUser();
   const canViewOthers = usePermission(['LEAVE_VIEW_ALL', 'BALANCE_ADJUST']);
   const canAdjust = usePermission('BALANCE_ADJUST');
-  const current = new Date().getFullYear();
+  const current = orgYear();
   const [year, setYear] = useState(current);
   const [employee, setEmployee] = useState<DirectoryEntry | null>(null);
   const [ledgerFor, setLedgerFor] = useState<Balance | null>(null);

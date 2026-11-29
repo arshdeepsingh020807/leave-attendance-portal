@@ -34,7 +34,7 @@ class AuthControllerTest {
             new SecurityProperties(false, Duration.ofHours(12), Duration.ofMinutes(30), 5, Duration.ofMinutes(15), null, 4));
 
     private AuthController controller(String mailHost) {
-        return new AuthController(authenticationManager, rateLimiter, clientIp, audit, jdbc, Clock.systemUTC(),
+        return new AuthController(authenticationManager, rateLimiter, clientIp, audit, jdbc, Clock.systemUTC(), null,
                 CookieCsrfTokenRepository.withHttpOnlyFalse(), mailHost);
     }
 
