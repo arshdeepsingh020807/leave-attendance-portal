@@ -36,7 +36,7 @@ interface Filters {
 const NO_FILTERS: Filters = { status: undefined, leaveTypeId: undefined, from: '', to: '' };
 
 /** Cancels with the latest version; the server re-checks that cancelling is still allowed. */
-export function useCancelLeave() {
+function useCancelLeave() {
   const toast = useToast();
   const invalidate = useInvalidateLeave();
   return async (id: number, version?: number) => {

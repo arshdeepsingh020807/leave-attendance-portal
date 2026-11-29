@@ -5,8 +5,8 @@ import { queryKeys } from '@/lib/query';
 /** Mirrors com.leavedesk.leave.request.domain.LeaveStatus. */
 export type LeaveStatus = 'PENDING_MANAGER' | 'PENDING_HR' | 'APPROVED' | 'REJECTED_BY_MANAGER' | 'REJECTED_BY_HR' | 'CANCELLED';
 export type LeaveSession = 'FULL_DAY' | 'FIRST_HALF' | 'SECOND_HALF';
-export type ActingRole = 'EMPLOYEE' | 'MANAGER' | 'HR' | 'ADMIN_AS_HR' | 'SYSTEM';
-export type AllowedAction = 'APPROVE' | 'REJECT' | 'CANCEL' | 'CURTAIL';
+type ActingRole = 'EMPLOYEE' | 'MANAGER' | 'HR' | 'ADMIN_AS_HR' | 'SYSTEM';
+type AllowedAction = 'APPROVE' | 'REJECT' | 'CANCEL' | 'CURTAIL';
 export type Accrual = 'ANNUAL' | 'MONTHLY' | 'NONE';
 
 export const LEAVE_STATUSES: readonly LeaveStatus[] = [
@@ -18,14 +18,14 @@ export const LEAVE_STATUSES: readonly LeaveStatus[] = [
   'CANCELLED',
 ];
 
-export interface EmployeeRef {
+interface EmployeeRef {
   id: number;
   name: string;
   employeeCode: string;
   department: string;
 }
 
-export interface TypeRef {
+interface TypeRef {
   id: number;
   code: string;
   name: string;
@@ -76,7 +76,7 @@ export interface LeaveDetail extends LeaveItem {
   allowedActions: AllowedAction[];
 }
 
-export interface QuoteProblem {
+interface QuoteProblem {
   code: string;
   message: string;
 }

@@ -64,7 +64,7 @@ export function toDate(iso: string): Date {
   return new Date(year, month - 1, day);
 }
 
-export function toIso(date: Date): string {
+function toIso(date: Date): string {
   const pad = (value: number) => String(value).padStart(2, '0');
   return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
 }
