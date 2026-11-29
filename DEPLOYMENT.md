@@ -53,9 +53,10 @@ Storage can be increased later (never decreased) from the database's settings pa
    | `BOOTSTRAP_ADMIN_EMAIL` | Email of the first administrator |
    | `BOOTSTRAP_ADMIN_PASSWORD` | A long passphrase that satisfies the password policy |
    | `DEMO_PASSWORD` | Password for every demo account (demo data is on: `APP_SEED_DEMO=true`) |
-   | `MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME`, `MAIL_PASSWORD`, `MAIL_FROM` | SMTP settings; leave blank to send no email |
 
-   The service URL is only known after creation; if you guessed `APP_BASE_URL` wrong, correct it under
+   Email is optional and not prompted: to send password-reset emails, add `MAIL_HOST`, `MAIL_PORT`,
+   `MAIL_USERNAME`, `MAIL_PASSWORD` and `MAIL_FROM` under *Environment* later. Without them, administrators issue
+   reset links from *Users*. The service URL is only known after creation; if you guessed `APP_BASE_URL` wrong, correct it under
    *Environment* afterwards.
 4. **Apply.** Render creates the database first, then builds the image (about 3–5 minutes the first time) and
    starts the service. Flyway migrates the empty database during startup.
