@@ -137,12 +137,8 @@ test('[REQ-UI-08] [REQ-UI-03] [REQ-E2E-01] the leave golden path works with the 
 
   await page.keyboard.press('Tab');
   await expect(page.getByLabel(/Start date/)).toBeFocused();
-  // Date inputs order their fields by the browser's locale (day first in en-IN, month first elsewhere).
   const [year, month, date] = day!.split('-');
-  const order = await page.evaluate(() =>
-    new Intl.DateTimeFormat(navigator.language).formatToParts(new Date(2026, 11, 31))
-      .map((part) => part.type).filter((type) => type === 'day' || type === 'month' || type === 'year'));
-  await page.keyboard.type(order.map((type) => ({ day: date, month, year })[type]).join(''));
+  await page.keyboard.type(await dateKeys(page, { day: date!, month: month!, year: year! }));
   await expect(page.getByLabel(/Start date/)).toHaveValue(day!);
   await expect(page.getByLabel(/End date/)).toHaveValue(day!);
 
@@ -156,3 +152,23 @@ test('[REQ-UI-08] [REQ-UI-03] [REQ-E2E-01] the leave golden path works with the 
   await expect(page.getByRole('heading', { level: 1 })).toContainText('Awaiting manager');
   expect(await requestCount(page)).toBe(before + 1);
 });
+
+/**
+ * The keystrokes that enter a date in this browser's date inputs. Field order follows the operating system's locale
+ * (day first on macOS en-IN, month first on Linux CI) and navigator.language does not reveal it, so the order is
+ * measured by typing a probe date into a temporary input.
+ */
+async function dateKeys(page: Page, parts: { day: string; month: string; year: string }): Promise<string> {
+  const returnFocus = await page.evaluateHandle(() => document.activeElement);
+  await page.evaluate(() => {
+    const probe = Object.assign(document.createElement('input'), { type: 'date', id: 'date-order-probe' });
+    probe.style.position = 'fixed';
+    document.body.append(probe);
+  });
+  await page.focus('#date-order-probe');
+  await page.keyboard.type('01022026');
+  const value = await page.inputValue('#date-order-probe');
+  await page.evaluate(() => document.getElementById('date-order-probe')?.remove());
+  await returnFocus.evaluate((element) => (element as HTMLElement | null)?.focus());
+  return value === '2026-02-01' ? `${parts.day}${parts.month}${parts.year}` : `${parts.month}${parts.day}${parts.year}`;
+}
