@@ -237,7 +237,7 @@ export function RecordsPage() {
     },
     { id: 'in', header: 'Check in', cell: (row) => <span className="tabular-nums">{clockTime(row.checkIn)}</span> },
     { id: 'out', header: 'Check out', cell: (row) => <span className="tabular-nums">{clockTime(row.checkOut)}</span> },
-    { id: 'worked', header: 'Worked', cell: (row) => <span className="tabular-nums">{formatMinutes(row.workedMinutes)}</span> },
+    { id: 'worked', header: 'Worked', cell: (row) => <span className="whitespace-nowrap tabular-nums">{formatMinutes(row.workedMinutes)}</span> },
     { id: 'source', header: 'Source', cell: (row) => <Badge tone={row.source === 'SELF' ? 'neutral' : 'info'}>{SOURCES[row.source]}</Badge> },
     {
       id: 'actions',

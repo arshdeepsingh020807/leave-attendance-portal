@@ -100,7 +100,7 @@ export function TeamAttendancePage() {
     },
     { id: 'in', header: 'Check in', cell: (row) => <span className="tabular-nums">{clockTime(row.checkIn)}</span> },
     { id: 'out', header: 'Check out', cell: (row) => <span className="tabular-nums">{clockTime(row.checkOut)}</span> },
-    { id: 'worked', header: 'Worked', cell: (row) => <span className="tabular-nums">{formatMinutes(row.workedMinutes)}</span> },
+    { id: 'worked', header: 'Worked', cell: (row) => <span className="whitespace-nowrap tabular-nums">{formatMinutes(row.workedMinutes)}</span> },
     {
       id: 'month',
       header: 'Month',

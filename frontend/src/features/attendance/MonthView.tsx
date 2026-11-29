@@ -188,7 +188,7 @@ function DayList({ data, today, onSelect }: { data: AttendanceMonth; today?: str
               </td>
               <td className="px-4 tabular-nums">{clockTime(day.checkIn)}</td>
               <td className="px-4 tabular-nums">{clockTime(day.checkOut)}</td>
-              <td className="px-4 tabular-nums">{formatMinutes(day.workedMinutes)}</td>
+              <td className="px-4 whitespace-nowrap tabular-nums">{formatMinutes(day.workedMinutes)}</td>
               <td className="px-2 text-right">
                 <Button variant="ghost" size="sm" aria-label={`Details for ${longDateLabel(day.date)}`} onClick={() => onSelect(day)}>
                   Details
