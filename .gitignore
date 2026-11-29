@@ -15,6 +15,3 @@ backend/src/main/resources/static/
 .idea/
 .vscode/
 *.iml
-
-# Local agent worktrees
-.claude/

@@ -1,9 +1,6 @@
 # Only frontend/ and backend/ sources reach the build; everything else would just bust the layer cache.
-.git
-.github
-.claude
-.idea
-.vscode
+# Hidden folders at the root (version control, CI, editor and local tool state) never belong in the image.
+/.*
 **/*.iml
 **/.DS_Store
 *.md
