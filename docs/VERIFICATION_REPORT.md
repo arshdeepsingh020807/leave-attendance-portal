@@ -16,7 +16,7 @@ actual run; nothing is estimated.
 | Accessibility (axe-core, WCAG 2.2 A/AA) | **0 violations** on every page for every role, at 360/390/768/1024/1440/1920 px, light and dark (1,188 page checks) |
 | Requirement traceability | **105 of 105** requirements have at least one tagged test; CI fails if any lose theirs |
 | Docker image | Builds; runs in 512 MB; deployment checks pass; graceful shutdown on SIGTERM (CI) |
-| Continuous integration | __CI__ |
+| Continuous integration | **All five GitHub Actions jobs green** (backend, frontend, end-to-end on Linux, Docker image, traceability), run 46260203751 |
 | Live deployment | https://leavedesk-lfoo.onrender.com: deployment checks 6/6 passed; every demo role signs in |
 
 ## Modules
