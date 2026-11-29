@@ -1,6 +1,19 @@
 {
   "components" : {
     "schemas" : {
+      "Accounts" : {
+        "properties" : {
+          "active" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "inactive" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        },
+        "type" : "object"
+      },
       "ActionRequest" : {
         "properties" : {
           "remarks" : {
@@ -14,6 +27,34 @@
           }
         },
         "required" : [ "version" ],
+        "type" : "object"
+      },
+      "Activity" : {
+        "properties" : {
+          "action" : {
+            "type" : "string"
+          },
+          "createdAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "employeeName" : {
+            "type" : "string"
+          },
+          "leaveType" : {
+            "type" : "string"
+          },
+          "remarks" : {
+            "type" : "string"
+          },
+          "requestId" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "toStatus" : {
+            "type" : "string"
+          }
+        },
         "type" : "object"
       },
       "Actor" : {
@@ -68,6 +109,36 @@
           }
         },
         "required" : [ "amount", "employeeId", "leaveTypeId", "note", "year" ],
+        "type" : "object"
+      },
+      "AdminDashboard" : {
+        "properties" : {
+          "accounts" : {
+            "$ref" : "#/components/schemas/Accounts"
+          },
+          "departments" : {
+            "$ref" : "#/components/schemas/Departments"
+          },
+          "employeesWithoutManager" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "recentActivity" : {
+            "items" : {
+              "$ref" : "#/components/schemas/AuditItem"
+            },
+            "type" : "array"
+          },
+          "signIns" : {
+            "$ref" : "#/components/schemas/SignIns"
+          },
+          "usersByRole" : {
+            "items" : {
+              "$ref" : "#/components/schemas/RoleCount"
+            },
+            "type" : "array"
+          }
+        },
         "type" : "object"
       },
       "Approve" : {
@@ -274,6 +345,100 @@
           "workingDays" : {
             "format" : "int32",
             "type" : "integer"
+          }
+        },
+        "type" : "object"
+      },
+      "AuditItem" : {
+        "properties" : {
+          "action" : {
+            "type" : "string"
+          },
+          "actor" : {
+            "type" : "string"
+          },
+          "category" : {
+            "type" : "string"
+          },
+          "createdAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "id" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "summary" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "Away" : {
+        "properties" : {
+          "employeeId" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "endDate" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "leaveType" : {
+            "type" : "string"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "requestId" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "session" : {
+            "type" : "string"
+          },
+          "startDate" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "status" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "Balance" : {
+        "properties" : {
+          "adjusted" : {
+            "type" : "number"
+          },
+          "allocated" : {
+            "type" : "number"
+          },
+          "available" : {
+            "type" : "number"
+          },
+          "carried" : {
+            "type" : "number"
+          },
+          "code" : {
+            "type" : "string"
+          },
+          "color" : {
+            "type" : "string"
+          },
+          "leaveTypeId" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "pending" : {
+            "type" : "number"
+          },
+          "used" : {
+            "type" : "number"
           }
         },
         "type" : "object"
@@ -594,6 +759,30 @@
         "required" : [ "newEndDate", "remarks", "version" ],
         "type" : "object"
       },
+      "DailyAttendance" : {
+        "properties" : {
+          "absent" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "attended" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "date" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "onLeave" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "rate" : {
+            "type" : "number"
+          }
+        },
+        "type" : "object"
+      },
       "Day" : {
         "properties" : {
           "attendance" : {
@@ -623,6 +812,28 @@
         "properties" : {
           "code" : {
             "type" : "string"
+          },
+          "id" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "name" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "DepartmentItem" : {
+        "properties" : {
+          "code" : {
+            "type" : "string"
+          },
+          "head" : {
+            "$ref" : "#/components/schemas/Ref"
+          },
+          "headcount" : {
+            "format" : "int32",
+            "type" : "integer"
           },
           "id" : {
             "format" : "int64",
@@ -678,6 +889,25 @@
         "required" : [ "code", "name" ],
         "type" : "object"
       },
+      "DepartmentToday" : {
+        "properties" : {
+          "departmentId" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "headcount" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "today" : {
+            "$ref" : "#/components/schemas/TeamSummary"
+          }
+        },
+        "type" : "object"
+      },
       "DepartmentView" : {
         "properties" : {
           "active" : {
@@ -704,6 +934,25 @@
             "type" : "string"
           },
           "version" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        },
+        "type" : "object"
+      },
+      "Departments" : {
+        "properties" : {
+          "items" : {
+            "items" : {
+              "$ref" : "#/components/schemas/DepartmentItem"
+            },
+            "type" : "array"
+          },
+          "total" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "withoutHead" : {
             "format" : "int32",
             "type" : "integer"
           }
@@ -870,6 +1119,54 @@
         },
         "type" : "object"
       },
+      "EmployeeDashboard" : {
+        "properties" : {
+          "balances" : {
+            "items" : {
+              "$ref" : "#/components/schemas/Balance"
+            },
+            "type" : "array"
+          },
+          "month" : {
+            "$ref" : "#/components/schemas/MonthSummary"
+          },
+          "notifications" : {
+            "items" : {
+              "$ref" : "#/components/schemas/Notification"
+            },
+            "type" : "array"
+          },
+          "pending" : {
+            "$ref" : "#/components/schemas/Pending"
+          },
+          "recentRequests" : {
+            "items" : {
+              "$ref" : "#/components/schemas/LeaveItem"
+            },
+            "type" : "array"
+          },
+          "today" : {
+            "$ref" : "#/components/schemas/TodayStatus"
+          },
+          "trend" : {
+            "items" : {
+              "$ref" : "#/components/schemas/MonthTrend"
+            },
+            "type" : "array"
+          },
+          "unreadNotifications" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "upcomingHolidays" : {
+            "items" : {
+              "$ref" : "#/components/schemas/Holiday"
+            },
+            "type" : "array"
+          }
+        },
+        "type" : "object"
+      },
       "EmployeeHit" : {
         "properties" : {
           "department" : {
@@ -1005,6 +1302,27 @@
         },
         "type" : "object"
       },
+      "Exceptions" : {
+        "properties" : {
+          "lateThisWeek" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "lateToday" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "missingCheckoutsThisWeek" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "openMissingCheckouts" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        },
+        "type" : "object"
+      },
       "ExcludedDate" : {
         "properties" : {
           "date" : {
@@ -1031,6 +1349,21 @@
           }
         },
         "required" : [ "email" ],
+        "type" : "object"
+      },
+      "Holiday" : {
+        "properties" : {
+          "date" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "name" : {
+            "type" : "string"
+          },
+          "type" : {
+            "type" : "string"
+          }
+        },
         "type" : "object"
       },
       "HolidayName" : {
@@ -1104,6 +1437,59 @@
           "version" : {
             "format" : "int32",
             "type" : "integer"
+          }
+        },
+        "type" : "object"
+      },
+      "HrDashboard" : {
+        "properties" : {
+          "activeEmployees" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "departments" : {
+            "items" : {
+              "$ref" : "#/components/schemas/DepartmentToday"
+            },
+            "type" : "array"
+          },
+          "exceptions" : {
+            "$ref" : "#/components/schemas/Exceptions"
+          },
+          "leaveByStatus" : {
+            "items" : {
+              "$ref" : "#/components/schemas/StatusCount"
+            },
+            "type" : "array"
+          },
+          "leaveByType" : {
+            "items" : {
+              "$ref" : "#/components/schemas/TypeUsage"
+            },
+            "type" : "array"
+          },
+          "pendingCorrections" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "pendingHrApprovals" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "today" : {
+            "$ref" : "#/components/schemas/TeamSummary"
+          },
+          "upcomingHolidays" : {
+            "items" : {
+              "$ref" : "#/components/schemas/Holiday"
+            },
+            "type" : "array"
+          },
+          "workforce" : {
+            "items" : {
+              "$ref" : "#/components/schemas/Workforce"
+            },
+            "type" : "array"
           }
         },
         "type" : "object"
@@ -1233,6 +1619,42 @@
           },
           "status" : {
             "enum" : [ "PENDING_MANAGER", "PENDING_HR", "APPROVED", "REJECTED_BY_MANAGER", "REJECTED_BY_HR", "CANCELLED" ],
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "LeaveItem" : {
+        "properties" : {
+          "color" : {
+            "type" : "string"
+          },
+          "days" : {
+            "type" : "number"
+          },
+          "endDate" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "id" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "leaveType" : {
+            "type" : "string"
+          },
+          "session" : {
+            "type" : "string"
+          },
+          "startDate" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "status" : {
+            "type" : "string"
+          },
+          "submittedAt" : {
+            "format" : "date-time",
             "type" : "string"
           }
         },
@@ -1427,6 +1849,51 @@
         },
         "type" : "object"
       },
+      "ManagerDashboard" : {
+        "properties" : {
+          "onLeaveThisWeek" : {
+            "items" : {
+              "$ref" : "#/components/schemas/Away"
+            },
+            "type" : "array"
+          },
+          "onLeaveToday" : {
+            "items" : {
+              "$ref" : "#/components/schemas/Away"
+            },
+            "type" : "array"
+          },
+          "overlaps" : {
+            "items" : {
+              "$ref" : "#/components/schemas/Overlap"
+            },
+            "type" : "array"
+          },
+          "pendingApprovals" : {
+            "$ref" : "#/components/schemas/PendingApprovals"
+          },
+          "recentActivity" : {
+            "items" : {
+              "$ref" : "#/components/schemas/Activity"
+            },
+            "type" : "array"
+          },
+          "teamSize" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "today" : {
+            "$ref" : "#/components/schemas/TeamSummary"
+          },
+          "trend" : {
+            "items" : {
+              "$ref" : "#/components/schemas/DailyAttendance"
+            },
+            "type" : "array"
+          }
+        },
+        "type" : "object"
+      },
       "MeResponse" : {
         "properties" : {
           "department" : {
@@ -1503,6 +1970,37 @@
         },
         "type" : "object"
       },
+      "MonthSummary" : {
+        "properties" : {
+          "month" : {
+            "type" : "string"
+          },
+          "summary" : {
+            "$ref" : "#/components/schemas/AttendanceSummary"
+          }
+        },
+        "type" : "object"
+      },
+      "MonthTrend" : {
+        "properties" : {
+          "averageWorkedMinutes" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "daysAttended" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "late" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "month" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
       "NamedRef" : {
         "properties" : {
           "id" : {
@@ -1515,21 +2013,52 @@
         },
         "type" : "object"
       },
+      "Notification" : {
+        "properties" : {
+          "body" : {
+            "type" : "string"
+          },
+          "createdAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "id" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "link" : {
+            "type" : "string"
+          },
+          "read" : {
+            "type" : "boolean"
+          },
+          "title" : {
+            "type" : "string"
+          },
+          "type" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
       "Overlap" : {
         "properties" : {
-          "employeeName" : {
-            "type" : "string"
-          },
-          "endDate" : {
+          "from" : {
             "format" : "date",
             "type" : "string"
           },
-          "startDate" : {
-            "format" : "date",
-            "type" : "string"
+          "members" : {
+            "items" : {
+              "$ref" : "#/components/schemas/Away"
+            },
+            "type" : "array"
           },
-          "status" : {
-            "enum" : [ "PENDING_MANAGER", "PENDING_HR", "APPROVED", "REJECTED_BY_MANAGER", "REJECTED_BY_HR", "CANCELLED" ],
+          "peak" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "to" : {
+            "format" : "date",
             "type" : "string"
           }
         },
@@ -1740,6 +2269,71 @@
         },
         "type" : "object"
       },
+      "Pending" : {
+        "properties" : {
+          "corrections" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "leaveRequests" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        },
+        "type" : "object"
+      },
+      "PendingApproval" : {
+        "properties" : {
+          "days" : {
+            "type" : "number"
+          },
+          "employeeId" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "employeeName" : {
+            "type" : "string"
+          },
+          "endDate" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "id" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "leaveType" : {
+            "type" : "string"
+          },
+          "session" : {
+            "type" : "string"
+          },
+          "startDate" : {
+            "format" : "date",
+            "type" : "string"
+          },
+          "submittedAt" : {
+            "format" : "date-time",
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
+      "PendingApprovals" : {
+        "properties" : {
+          "count" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "items" : {
+            "items" : {
+              "$ref" : "#/components/schemas/PendingApproval"
+            },
+            "type" : "array"
+          }
+        },
+        "type" : "object"
+      },
       "PermissionView" : {
         "properties" : {
           "code" : {
@@ -1833,7 +2427,7 @@
       "Problem" : {
         "properties" : {
           "code" : {
-            "enum" : [ "VALIDATION_FAILED", "MALFORMED_REQUEST", "UNAUTHENTICATED", "INVALID_CREDENTIALS", "SESSION_EXPIRED", "FORBIDDEN", "CSRF_REJECTED", "SELF_APPROVAL", "NOT_FOUND", "DUPLICATE", "STALE_VERSION", "INVALID_TRANSITION", "LEAVE_OVERLAP", "ALREADY_CHECKED_IN", "NOT_CHECKED_IN", "ALREADY_CHECKED_OUT", "HAS_DIRECT_REPORTS", "LAST_ADMIN", "DEPARTMENT_IN_USE", "TOKEN_INVALID", "BUSINESS_RULE", "INSUFFICIENT_BALANCE", "NO_MANAGER", "WRONG_PASSWORD", "RATE_LIMITED", "INTERNAL" ],
+            "enum" : [ "VALIDATION_FAILED", "MALFORMED_REQUEST", "UNAUTHENTICATED", "INVALID_CREDENTIALS", "SESSION_EXPIRED", "FORBIDDEN", "CSRF_REJECTED", "SELF_APPROVAL", "NOT_FOUND", "DUPLICATE", "STALE_VERSION", "INVALID_TRANSITION", "LEAVE_OVERLAP", "ALREADY_CHECKED_IN", "NOT_CHECKED_IN", "ALREADY_CHECKED_OUT", "HAS_DIRECT_REPORTS", "LAST_ADMIN", "DEPARTMENT_IN_USE", "TOKEN_INVALID", "BUSINESS_RULE", "INSUFFICIENT_BALANCE", "NO_MANAGER", "WRONG_PASSWORD", "RATE_LIMITED", "INTERNAL", "INVALID_DATE_RANGE", "REPORT_TOO_LARGE" ],
             "type" : "string"
           },
           "message" : {
@@ -2069,6 +2663,18 @@
         },
         "type" : "object"
       },
+      "Ref" : {
+        "properties" : {
+          "id" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "name" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
       "Reject" : {
         "properties" : {
           "remarks" : {
@@ -2097,6 +2703,23 @@
           }
         },
         "required" : [ "remarks", "version" ],
+        "type" : "object"
+      },
+      "ReportInfo" : {
+        "properties" : {
+          "filters" : {
+            "items" : {
+              "type" : "string"
+            },
+            "type" : "array"
+          },
+          "key" : {
+            "type" : "string"
+          },
+          "title" : {
+            "type" : "string"
+          }
+        },
         "type" : "object"
       },
       "ResetLinkResponse" : {
@@ -2156,6 +2779,21 @@
           }
         },
         "required" : [ "version" ],
+        "type" : "object"
+      },
+      "RoleCount" : {
+        "properties" : {
+          "name" : {
+            "type" : "string"
+          },
+          "role" : {
+            "type" : "string"
+          },
+          "users" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        },
         "type" : "object"
       },
       "RoleView" : {
@@ -2462,6 +3100,31 @@
         },
         "type" : "object"
       },
+      "SignIns" : {
+        "properties" : {
+          "failed" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "successful" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        },
+        "type" : "object"
+      },
+      "StatusCount" : {
+        "properties" : {
+          "requests" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "status" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
       "StatusRequest" : {
         "properties" : {
           "active" : {
@@ -2734,6 +3397,27 @@
         },
         "type" : "object"
       },
+      "TypeUsage" : {
+        "properties" : {
+          "approvedDays" : {
+            "type" : "number"
+          },
+          "code" : {
+            "type" : "string"
+          },
+          "color" : {
+            "type" : "string"
+          },
+          "leaveTypeId" : {
+            "format" : "int64",
+            "type" : "integer"
+          },
+          "name" : {
+            "type" : "string"
+          }
+        },
+        "type" : "object"
+      },
       "UpdateEmployeeRequest" : {
         "properties" : {
           "departmentId" : {
@@ -2855,6 +3539,26 @@
           "userId" : {
             "format" : "int64",
             "type" : "integer"
+          }
+        },
+        "type" : "object"
+      },
+      "Workforce" : {
+        "properties" : {
+          "headcount" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "joiners" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "leavers" : {
+            "format" : "int32",
+            "type" : "integer"
+          },
+          "month" : {
+            "type" : "string"
           }
         },
         "type" : "object"
@@ -3934,6 +4638,90 @@
           "session" : [ ]
         } ],
         "tags" : [ "comp-off-controller" ]
+      }
+    },
+    "/api/dashboard/admin" : {
+      "get" : {
+        "operationId" : "admin",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/AdminDashboard"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "security" : [ {
+          "session" : [ ]
+        } ],
+        "tags" : [ "dashboard-controller" ]
+      }
+    },
+    "/api/dashboard/employee" : {
+      "get" : {
+        "operationId" : "employee",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/EmployeeDashboard"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "security" : [ {
+          "session" : [ ]
+        } ],
+        "tags" : [ "dashboard-controller" ]
+      }
+    },
+    "/api/dashboard/hr" : {
+      "get" : {
+        "operationId" : "hr",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/HrDashboard"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "security" : [ {
+          "session" : [ ]
+        } ],
+        "tags" : [ "dashboard-controller" ]
+      }
+    },
+    "/api/dashboard/manager" : {
+      "get" : {
+        "operationId" : "manager",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "$ref" : "#/components/schemas/ManagerDashboard"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "security" : [ {
+          "session" : [ ]
+        } ],
+        "tags" : [ "dashboard-controller" ]
       }
     },
     "/api/departments" : {
@@ -5249,6 +6037,147 @@
           "session" : [ ]
         } ],
         "tags" : [ "notification-controller" ]
+      }
+    },
+    "/api/reports" : {
+      "get" : {
+        "operationId" : "available",
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "items" : {
+                    "$ref" : "#/components/schemas/ReportInfo"
+                  },
+                  "type" : "array"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "security" : [ {
+          "session" : [ ]
+        } ],
+        "tags" : [ "report-controller" ]
+      }
+    },
+    "/api/reports/{type}" : {
+      "get" : {
+        "operationId" : "report",
+        "parameters" : [ {
+          "in" : "path",
+          "name" : "type",
+          "required" : true,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "from",
+          "required" : false,
+          "schema" : {
+            "format" : "date",
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "to",
+          "required" : false,
+          "schema" : {
+            "format" : "date",
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "month",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "year",
+          "required" : false,
+          "schema" : {
+            "format" : "int32",
+            "type" : "integer"
+          }
+        }, {
+          "in" : "query",
+          "name" : "employeeId",
+          "required" : false,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        }, {
+          "in" : "query",
+          "name" : "departmentId",
+          "required" : false,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        }, {
+          "in" : "query",
+          "name" : "leaveTypeId",
+          "required" : false,
+          "schema" : {
+            "format" : "int64",
+            "type" : "integer"
+          }
+        }, {
+          "in" : "query",
+          "name" : "status",
+          "required" : false,
+          "schema" : {
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "format",
+          "required" : false,
+          "schema" : {
+            "default" : "json",
+            "type" : "string"
+          }
+        }, {
+          "in" : "query",
+          "name" : "page",
+          "required" : false,
+          "schema" : {
+            "default" : 0,
+            "format" : "int32",
+            "type" : "integer"
+          }
+        }, {
+          "in" : "query",
+          "name" : "size",
+          "required" : false,
+          "schema" : {
+            "default" : 50,
+            "format" : "int32",
+            "type" : "integer"
+          }
+        } ],
+        "responses" : {
+          "200" : {
+            "content" : {
+              "*/*" : {
+                "schema" : {
+                  "type" : "object"
+                }
+              }
+            },
+            "description" : "OK"
+          }
+        },
+        "security" : [ {
+          "session" : [ ]
+        } ],
+        "tags" : [ "report-controller" ]
       }
     },
     "/api/roles" : {

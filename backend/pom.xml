@@ -155,7 +155,8 @@
                                     <includes>
                                         <include>com.leavedesk.leave.*</include>
                                         <include>com.leavedesk.attendance.*</include>
-                                        <include>com.leavedesk.report</include>
+                                        <include>com.leavedesk.report*</include>
+                                        <include>com.leavedesk.dashboard*</include>
                                         <include>com.leavedesk.auth</include>
                                         <include>com.leavedesk.common.security</include>
                                     </includes>
@@ -202,6 +203,8 @@
                                 <param>com.leavedesk.leave.balance.domain.*</param>
                                 <param>com.leavedesk.leave.request.domain.*</param>
                                 <param>com.leavedesk.attendance.record.domain.*</param>
+                                <param>com.leavedesk.report.*</param>
+                                <param>com.leavedesk.dashboard.*</param>
                             </targetClasses>
                             <targetTests>
                                 <param>com.leavedesk.*Test</param>
