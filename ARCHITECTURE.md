@@ -1,7 +1,7 @@
 # Architecture
 
 LeaveDesk is a modular monolith: one Spring Boot 4.1 (Java 21) application that serves a REST API under `/api` and
-the compiled React single-page app from the same origin, backed by PostgreSQL 18.
+the compiled React single-page app from the same origin, backed by PostgreSQL (Supabase in production).
 
 ```
 Browser ──HTTPS──▶ Render edge (TLS) ──▶ Spring Boot (one container)
@@ -10,7 +10,7 @@ Browser ──HTTPS──▶ Render edge (TLS) ──▶ Spring Boot (one contai
                                           └── /**          React build (index.html fallback for client routes)
                                                    │
                                                    ▼
-                                          PostgreSQL 18 (Flyway-managed schema, Spring Session tables)
+                                          PostgreSQL (Flyway-managed schema, Spring Session tables)
 ```
 
 ## Backend conventions
