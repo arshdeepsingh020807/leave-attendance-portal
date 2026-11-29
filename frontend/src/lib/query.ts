@@ -56,4 +56,33 @@ export const queryKeys = {
     all: ['holidays'] as const,
     year: (year: number) => ['holidays', year] as const,
   },
+  attendance: {
+    all: ['attendance'] as const,
+    today: ['attendance', 'today'] as const,
+    myMonth: (month: string | undefined) => ['attendance', 'me', month ?? 'current'] as const,
+    employeeMonth: (employeeId: number, month: string | undefined) =>
+      ['attendance', 'employee', employeeId, month ?? 'current'] as const,
+    team: (params: KeyParams) => ['attendance', 'team', params] as const,
+    register: (params: KeyParams) => ['attendance', 'register', params] as const,
+  },
+  corrections: {
+    all: ['corrections'] as const,
+    mine: (params: KeyParams) => ['corrections', 'mine', params] as const,
+    queue: (params: KeyParams) => ['corrections', 'queue', params] as const,
+  },
+  employees: {
+    all: ['employees'] as const,
+    list: (params: KeyParams) => ['employees', 'list', params] as const,
+    detail: (id: number) => ['employees', 'detail', id] as const,
+  },
+  leaveBalances: (employeeId: number) => ['leave', 'balance-summary', employeeId] as const,
+  departments: ['departments'] as const,
+  users: { all: ['users'] as const, list: (params: KeyParams) => ['users', 'list', params] as const },
+  roles: ['roles'] as const,
+  settings: ['settings'] as const,
+  schedules: ['work-schedules'] as const,
+  audit: (params: KeyParams) => ['audit', params] as const,
 };
+
+/** Filter values that become part of a list's query key. */
+type KeyParams = Readonly<Record<string, string | number | boolean | undefined>>;
