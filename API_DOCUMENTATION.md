@@ -118,7 +118,10 @@ List endpoints that can grow take these query parameters and return a `PageRespo
 ### Dates, times and time zone
 
 - Dates are ISO `yyyy-MM-dd`, months `yyyy-MM`, wall-clock times `HH:mm`.
-- Instants (`submittedAt`, `checkIn`, `createdAt`, ...) are ISO-8601 in UTC, for example `2026-11-25T04:30:00Z`.
+- Instants are ISO-8601 with an offset. Most (`submittedAt`, `createdAt`, …) are in UTC, for example
+  `2026-11-25T04:30:00Z`. Attendance times (`checkIn`, `checkOut`, `serverTime`) and `/api/auth/me`'s `serverTime`
+  carry the organisation's offset, for example `2026-11-25T10:00:00+05:30`, so the wall-clock time can be read
+  directly. Both forms denote an exact moment; parse them as such rather than comparing strings.
 - Business dates (attendance work date, "today", back-dating limits, date filters) are calendar days in the
   organisation's time zone (Asia/Kolkata by default, set in organisation settings). Check-in and check-out times
   always come from the server clock.
