@@ -142,6 +142,9 @@ function EntryRow({ entry, onActor }: { entry: AuditEntry; onActor: (actor: { id
   const panelId = useId();
   const actorId = entry.actor.id;
   const actorLabel = entry.actor.label ?? 'System';
+  // Long email addresses may wrap after the @ on narrow screens instead of overflowing.
+  const [mailbox, domain] = actorLabel.split('@');
+  const actorText = domain === undefined ? actorLabel : <>{mailbox}@<wbr />{domain}</>;
   return (
     <li className="border-b border-border last:border-0">
       <div className="flex items-start gap-3 px-4 py-3 sm:px-5">
@@ -160,23 +163,28 @@ function EntryRow({ entry, onActor }: { entry: AuditEntry; onActor: (actor: { id
           <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-text-muted">
             <Badge tone="info">{CATEGORIES[entry.category]}</Badge>
             <span>{humanise(entry.action)}</span>
-            <span aria-hidden="true">·</span>
-            {actorId === null ? (
-              <span>{actorLabel}</span>
-            ) : (
-              <button
-                type="button"
-                onClick={() => onActor({ id: actorId, label: actorLabel })}
-                title="Show only this person's actions"
-                className="rounded-sm font-medium text-text hover:underline"
-              >
-                {actorLabel}
-              </button>
-            )}
-            <span aria-hidden="true">·</span>
-            <span>
-              {ENTITY_TYPES[entry.entityType] ?? humanise(entry.entityType)}
-              {entry.entityId && ` #${entry.entityId}`}
+            {/* Each separator stays with the item after it, so a wrapped line never ends with a dangling dot. */}
+            <span className="flex min-w-0 items-center gap-2">
+              <span aria-hidden="true">·</span>
+              {actorId === null ? (
+                <span>{actorText}</span>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => onActor({ id: actorId, label: actorLabel })}
+                  title="Show only this person's actions"
+                  className="rounded-sm text-left font-medium wrap-break-word text-text hover:underline"
+                >
+                  {actorText}
+                </button>
+              )}
+            </span>
+            <span className="flex items-center gap-2">
+              <span aria-hidden="true">·</span>
+              <span>
+                {ENTITY_TYPES[entry.entityType] ?? humanise(entry.entityType)}
+                {entry.entityId && ` #${entry.entityId}`}
+              </span>
             </span>
           </p>
         </div>

@@ -112,6 +112,7 @@ export const hrDashboard: HrDashboard = {
   leaveByType: [
     { leaveTypeId: 1, code: 'CL', name: 'Casual leave', color: '#2563eb', approvedDays: 612.5 },
     { leaveTypeId: 3, code: 'EL', name: 'Earned leave', color: '#7c3aed', approvedDays: 934.5 },
+    { leaveTypeId: 5, code: 'UL', name: 'Unpaid leave', color: '#475569', approvedDays: 1 },
   ],
   leaveByStatus: [
     { status: 'PENDING_HR', requests: 6 },

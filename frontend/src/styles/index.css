@@ -142,10 +142,6 @@
   input[type='date']::-webkit-calendar-picker-indicator {
     cursor: pointer;
   }
-
-  [data-theme='dark'] input[type='date']::-webkit-calendar-picker-indicator {
-    filter: invert(0.85);
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {

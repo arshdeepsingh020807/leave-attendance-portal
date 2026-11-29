@@ -6,7 +6,7 @@ import { EmptyState, ErrorState } from '@/components/ui/EmptyState';
 import { cn } from '@/lib/utils';
 import { useDashboard, type HrDashboard } from './api';
 import { ChartFrame, Legend } from './charts/ChartFrame';
-import { formatDays, formatNumber, formatPercent, longMonth, shortMonth } from './format';
+import { daysLabel, formatDays, formatNumber, formatPercent, longMonth, shortMonth } from './format';
 import { leaveStatus } from './labels';
 import { BarList, CardLink, HolidayList, KpiStrip, SegmentedBar, segmentSummary, teamSegments, ViewSkeleton } from './widgets';
 
@@ -105,7 +105,7 @@ function LeaveByType({ data }: { data: HrDashboard }) {
                 </span>
               ),
               value: type.approvedDays,
-              display: `${formatDays(type.approvedDays)} days`,
+              display: daysLabel(type.approvedDays),
               color: type.color,
             }))}
         />
