@@ -12,6 +12,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import java.time.Duration;
 
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.MediaType;
@@ -49,6 +50,8 @@ class AuthIT extends IntegrationTest {
     }
 
     @Test
+    @Tag("REQ-AUTH-01")
+    @Tag("REQ-AUTH-07")
     void signInReturnsProfileAndAnHttpOnlyLaxSessionCookie() throws Exception {
         MvcResult result = mvc.perform(post("/api/auth/login").with(csrf())
                         .contentType(MediaType.APPLICATION_JSON)
@@ -77,6 +80,7 @@ class AuthIT extends IntegrationTest {
     }
 
     @Test
+    @Tag("REQ-AUTH-02")
     void sessionDoesNotStoreThePasswordHash() throws Exception {
         signIn(manager);
         byte[] stored = jdbc.sql("SELECT attribute_bytes FROM spring_session_attributes "
@@ -86,6 +90,7 @@ class AuthIT extends IntegrationTest {
     }
 
     @Test
+    @Tag("REQ-AUTH-11")
     void wrongPasswordIsRejectedGenericallyAndAuditedWithoutThePassword() throws Exception {
         mvc.perform(post("/api/auth/login").with(csrf()).contentType(MediaType.APPLICATION_JSON)
                         .content(credentials(manager.email(), "wrong-password-123")))
@@ -103,6 +108,8 @@ class AuthIT extends IntegrationTest {
     }
 
     @Test
+    @Tag("REQ-AUTH-10")
+    @Tag("REQ-AUTH-11")
     void deactivatedAccountCannotSignIn() throws Exception {
         data.deactivate(manager);
         mvc.perform(post("/api/auth/login").with(csrf()).contentType(MediaType.APPLICATION_JSON)
@@ -114,6 +121,7 @@ class AuthIT extends IntegrationTest {
     }
 
     @Test
+    @Tag("REQ-AUTH-06")
     void repeatedFailuresAreRateLimitedEvenWithTheRightPassword() throws Exception {
         for (int i = 0; i < 5; i++) {
             mvc.perform(post("/api/auth/login").with(csrf()).contentType(MediaType.APPLICATION_JSON)
@@ -131,6 +139,7 @@ class AuthIT extends IntegrationTest {
     }
 
     @Test
+    @Tag("REQ-AUTH-08")
     void signInWithoutCsrfTokenIsRejected() throws Exception {
         mvc.perform(post("/api/auth/login").contentType(MediaType.APPLICATION_JSON)
                         .content(credentials(manager.email(), TestData.PASSWORD)))
@@ -149,6 +158,7 @@ class AuthIT extends IntegrationTest {
     }
 
     @Test
+    @Tag("REQ-AUTH-08")
     void csrfEndpointIssuesAReadableTokenCookie() throws Exception {
         mvc.perform(get("/api/auth/csrf"))
                 .andExpect(status().isNoContent())
@@ -157,6 +167,7 @@ class AuthIT extends IntegrationTest {
     }
 
     @Test
+    @Tag("REQ-RBAC-05")
     void apiRequiresAuthentication() throws Exception {
         mvc.perform(get("/api/auth/me"))
                 .andExpect(status().isUnauthorized())
@@ -164,6 +175,7 @@ class AuthIT extends IntegrationTest {
     }
 
     @Test
+    @Tag("REQ-AUTH-01")
     void logoutEndsTheSessionAndTheOldCookieStopsWorking() throws Exception {
         Cookie session = signIn(manager);
         mvc.perform(post("/api/auth/logout").with(csrf()).cookie(session)).andExpect(status().isNoContent());
@@ -174,6 +186,7 @@ class AuthIT extends IntegrationTest {
     }
 
     @Test
+    @Tag("REQ-AUTH-03")
     void sessionEndsAfterTheAbsoluteLimitEvenWhenActive() throws Exception {
         Cookie session = signIn(manager);
         clock.advance(Duration.ofHours(11));
@@ -185,6 +198,7 @@ class AuthIT extends IntegrationTest {
     }
 
     @Test
+    @Tag("REQ-AUTH-03")
     void sessionEndsAfterThirtyMinutesIdle() throws Exception {
         Cookie session = signIn(manager);
         assertThat(jdbc.sql("SELECT max_inactive_interval FROM spring_session").query(Integer.class).single())
@@ -197,6 +211,7 @@ class AuthIT extends IntegrationTest {
     }
 
     @Test
+    @Tag("REQ-AUTH-10")
     void revokingSessionsSignsTheUserOutEverywhere() throws Exception {
         Cookie first = signIn(manager);
         Cookie second = signIn(manager);
@@ -211,6 +226,7 @@ class AuthIT extends IntegrationTest {
     }
 
     @Test
+    @Tag("REQ-AUTH-12")
     void responsesCarrySecurityHeaders() throws Exception {
         mvc.perform(get("/api/auth/config"))
                 .andExpect(status().isOk())
@@ -224,6 +240,7 @@ class AuthIT extends IntegrationTest {
     }
 
     @Test
+    @Tag("REQ-AUTH-09")
     void crossOriginPreflightIsNotAllowed() throws Exception {
         MvcResult result = mvc.perform(options("/api/auth/login")
                         .header("Origin", "https://evil.example")

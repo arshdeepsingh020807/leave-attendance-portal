@@ -32,6 +32,7 @@ class ErrorHandlingIT extends IntegrationTest {
     }
 
     @Test
+    @Tag("REQ-DEP-04")
     void clientRoutesFallBackToTheSinglePageApp() throws Exception {
         mvc.perform(get("/leave/requests/42"))
                 .andExpect(status().isOk())
@@ -54,6 +55,7 @@ class ErrorHandlingIT extends IntegrationTest {
     }
 
     @Test
+    @Tag("REQ-DEP-03")
     void healthProbesArePublic() throws Exception {
         mvc.perform(get("/actuator/health/readiness"))
                 .andExpect(status().isOk())

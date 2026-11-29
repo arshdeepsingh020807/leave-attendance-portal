@@ -122,8 +122,8 @@ jobs:
         with:
           node-version: "26"
       - run: node --test scripts/*.test.mjs
-      # Report mode until every requirement has a test; switch to --strict then.
-      - run: node scripts/traceability.mjs
+      # Every requirement in TEST_PLAN.md must have at least one tagged test.
+      - run: node scripts/traceability.mjs --strict
 
   docker:
     runs-on: ubuntu-latest
@@ -135,6 +135,39 @@ jobs:
         with:
           context: .
           push: false
+          load: true
           tags: leavedesk:ci
           cache-from: type=gha
           cache-to: type=gha,mode=max
+      # Run the image as Render does (512 MB, Render-style DATABASE_URL) and check it from the outside.
+      - name: Start the image with PostgreSQL
+        run: |
+          docker network create ld
+          docker run -d --name db --network ld -e POSTGRES_DB=leavedesk -e POSTGRES_USER=leavedesk \
+            -e POSTGRES_PASSWORD=leavedesk postgres:18-alpine
+          docker run -d --name app --network ld -m 512m -p 8080:10000 \
+            -e DATABASE_URL=postgresql://leavedesk:leavedesk@db:5432/leavedesk -e COOKIE_SECURE=false \
+            -e APP_SEED_DEMO=true -e DEMO_PASSWORD=Ci-Demo-Passphrase-2026 leavedesk:ci
+          for i in $(seq 1 90); do
+            curl -fs http://localhost:8080/actuator/health/readiness && exit 0
+            sleep 2
+          done
+          docker logs app
+          exit 1
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "26"
+          cache: npm
+          cache-dependency-path: e2e/package-lock.json
+      - run: npm ci && npx playwright install --with-deps chromium
+        working-directory: e2e
+      - run: npx playwright test tests/deployment.spec.ts
+        working-directory: e2e
+        env:
+          E2E_BASE_URL: http://localhost:8080
+          DEMO_PASSWORD: Ci-Demo-Passphrase-2026
+      - name: Shut down gracefully on SIGTERM
+        run: |
+          docker stop -t 30 app
+          docker logs app 2>&1 | grep -q "Graceful shutdown complete"
+          test "$(docker inspect -f '{{.State.ExitCode}}' app)" = "143"

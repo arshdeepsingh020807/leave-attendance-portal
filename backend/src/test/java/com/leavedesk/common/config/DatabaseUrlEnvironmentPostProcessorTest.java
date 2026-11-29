@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import java.util.Map;
 
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.SpringApplication;
 import org.springframework.mock.env.MockEnvironment;
@@ -12,6 +13,7 @@ import org.springframework.mock.env.MockEnvironment;
 class DatabaseUrlEnvironmentPostProcessorTest {
 
     @Test
+    @Tag("REQ-DEP-02")
     void convertsRenderStyleUrlWithCredentialsAndQuery() {
         Map<String, Object> props = DatabaseUrlEnvironmentPostProcessor.toJdbcProperties(
                 "postgresql://app:p%40ss+w0rd@dpg-abc.singapore-postgres.render.com:5432/app_db?sslmode=require");
@@ -56,6 +58,7 @@ class DatabaseUrlEnvironmentPostProcessorTest {
     }
 
     @Test
+    @Tag("REQ-DEP-02")
     void populatesJdbcSettingsFromDatabaseUrl() {
         MockEnvironment environment = new MockEnvironment().withProperty("DATABASE_URL", "postgresql://u:p@h:5432/db");
         new DatabaseUrlEnvironmentPostProcessor().postProcessEnvironment(environment, new SpringApplication());

@@ -7,6 +7,7 @@ import java.time.LocalTime;
 import java.util.Arrays;
 import java.util.List;
 
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 
@@ -28,6 +29,7 @@ class SchemaIT extends IntegrationTest {
     private HolidayRepository holidays;
 
     @Test
+    @Tag("REQ-DEP-06")
     void allMigrationsApplySuccessfullyOnAnEmptyDatabase() {
         List<Boolean> results = jdbc.sql("SELECT success FROM flyway_schema_history WHERE version IS NOT NULL")
                 .query(Boolean.class).list();
@@ -37,6 +39,7 @@ class SchemaIT extends IntegrationTest {
     }
 
     @Test
+    @Tag("REQ-DEP-06")
     void noColumnUsesFloatingPointTypes() {
         List<String> floating = jdbc.sql("""
                         SELECT table_name || '.' || column_name FROM information_schema.columns
@@ -46,6 +49,7 @@ class SchemaIT extends IntegrationTest {
     }
 
     @Test
+    @Tag("REQ-DEP-06")
     void everyForeignKeyIsCoveredByAnIndex() {
         // A foreign key is covered when some index starts with exactly the key's columns.
         List<String> uncovered = jdbc.sql("""
@@ -60,6 +64,7 @@ class SchemaIT extends IntegrationTest {
     }
 
     @Test
+    @Tag("REQ-RBAC-01")
     void permissionEnumMatchesTheSeededPermissions() {
         List<String> seeded = jdbc.sql("SELECT code FROM permission ORDER BY code").query(String.class).list();
         assertThat(seeded).containsExactlyInAnyOrderElementsOf(

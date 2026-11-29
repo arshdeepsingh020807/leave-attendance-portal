@@ -6,6 +6,7 @@ import java.time.Duration;
 import java.time.Instant;
 
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 import com.leavedesk.common.time.SettableClock;
@@ -23,6 +24,7 @@ class LoginRateLimiterTest {
     }
 
     @Test
+    @Tag("REQ-AUTH-06")
     void blocksAnEmailAfterTheLimitUntilTheOldestFailureLeavesTheWindow() {
         limiter.recordFailure("a@x.com", "1.1.1.1");
         clock.advance(Duration.ofMinutes(5));
