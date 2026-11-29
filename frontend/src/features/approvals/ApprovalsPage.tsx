@@ -79,11 +79,11 @@ function QueueCard({ item, onReject }: { item: QueueItem; onReject: () => void }
             </p>
             <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-base text-text">
               <TypeName type={request.leaveType} />
-              <span aria-hidden="true" className="text-text-subtle">
+              <span aria-hidden="true" className="hidden text-text-subtle sm:inline">
                 ·
               </span>
               <span className="whitespace-nowrap">{formatRange(request.startDate, request.endDate)}</span>
-              <span aria-hidden="true" className="text-text-subtle">
+              <span aria-hidden="true" className="hidden text-text-subtle sm:inline">
                 ·
               </span>
               <span className="whitespace-nowrap tabular-nums">
@@ -96,7 +96,7 @@ function QueueCard({ item, onReject }: { item: QueueItem; onReject: () => void }
             </p>
           </div>
         </div>
-        <div className="flex shrink-0 flex-wrap gap-2 max-sm:pl-11">
+        <div className="grid shrink-0 grid-cols-3 gap-2 sm:flex">
           <Button variant="ghost" asChild>
             <Link to={leavePaths.request(request.id)} aria-label={`View request from ${request.employee.name}`}>
               View

@@ -110,8 +110,9 @@ describe('calendar', () => {
 
   it('[REQ-UI-07] shows a stacked agenda instead of the grid on phones', async () => {
     serveCalendar();
-    const real = window.matchMedia;
-    vi.spyOn(window, 'matchMedia').mockImplementation((query: string) => (query === MOBILE_QUERY ? { ...real(query), matches: true } : real(query)));
+    const real = window.matchMedia.bind(window);
+    const phone = { matches: true, media: MOBILE_QUERY, addEventListener: () => undefined, removeEventListener: () => undefined };
+    vi.spyOn(window, 'matchMedia').mockImplementation((query: string) => (query === MOBILE_QUERY ? (phone as unknown as MediaQueryList) : real(query)));
     renderApp('/calendar?month=2026-12', makeUser());
     const agenda = await screen.findByRole('list', { name: 'Agenda' });
     expect(screen.queryByRole('grid')).not.toBeInTheDocument();

@@ -21,7 +21,7 @@ const type = (id: number, code: string, name: string, color: string, extra: Part
   ...extra,
 });
 
-export const leaveTypes: LeaveType[] = [
+const leaveTypes: LeaveType[] = [
   type(1, 'CL', 'Casual leave', '#2563eb', { maxConsecutiveDays: 3 }),
   type(3, 'EL', 'Earned leave', '#7c3aed', { allowHalfDay: false }),
   type(5, 'UL', 'Unpaid leave', '#475569', { paid: false, requiresBalance: false }),
@@ -49,7 +49,7 @@ export const quote: Quote = {
 };
 
 const ref = (t: LeaveType) => ({ id: t.id, code: t.code, name: t.name, color: t.color });
-export const priya = { id: 11, name: 'Priya Sharma', employeeCode: 'EMP-0011', department: 'Finance' };
+const priya = { id: 11, name: 'Priya Sharma', employeeCode: 'EMP-0011', department: 'Finance' };
 export const ravi = { id: 14, name: 'Ravi Kumar', employeeCode: 'EMP-0014', department: 'Finance' };
 
 export function leaveItem(overrides: Partial<LeaveItem> = {}): LeaveItem {

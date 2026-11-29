@@ -22,7 +22,7 @@ function UsageBar({ balance }: { balance: Balance }) {
 function BalanceCard({ balance }: { balance: Balance }) {
   const entitled = balance.allocated + balance.carried + balance.adjusted;
   return (
-    <li className="flex min-w-0 flex-col gap-3 rounded-lg border border-border bg-surface p-4 shadow-1">
+    <li className="flex min-w-0 flex-col gap-3 rounded-lg border border-border bg-surface p-3 shadow-1 sm:p-4">
       <p className="flex min-w-0 items-center gap-2 text-sm font-medium text-text">
         <TypeDot color={balance.leaveType.color} />
         <span className="truncate">{balance.leaveType.name}</span>
@@ -61,7 +61,7 @@ interface BalanceStripProps {
 export function BalanceStrip({ balances, loading, error, onRetry }: BalanceStripProps) {
   if (loading) {
     return (
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4" aria-busy="true">
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4" aria-busy="true">
         {Array.from({ length: 4 }, (_, index) => (
           <Skeleton key={index} className="h-36" />
         ))}
@@ -76,7 +76,7 @@ export function BalanceStrip({ balances, loading, error, onRetry }: BalanceStrip
     );
   }
   return (
-    <ul aria-label="Leave balances" className="grid gap-3 sm:grid-cols-2 lg:grid-cols-[repeat(auto-fit,minmax(13rem,1fr))]">
+    <ul aria-label="Leave balances" className="grid grid-cols-2 gap-3 lg:grid-cols-[repeat(auto-fit,minmax(13rem,1fr))]">
       {balances?.map((balance) => (
         <BalanceCard key={balance.balanceId} balance={balance} />
       ))}

@@ -102,8 +102,8 @@ function Agenda({ days, scope, today }: { days: CalendarDay[]; scope: CalendarSc
     <ol aria-label="Agenda" className="overflow-hidden rounded-lg border border-border bg-surface shadow-1">
       {busy.map((day) => (
         <li key={day.date} className={cn('flex gap-3 border-b border-border px-4 py-3 last:border-b-0', day.kind !== 'WORKING' && 'bg-subtle/60')}>
-          <div className="w-16 shrink-0">
-            <p className="text-sm font-semibold text-text tabular-nums">{formatWeekday(day.date)}</p>
+          <div className="w-22 shrink-0">
+            <p className="text-sm font-semibold whitespace-nowrap text-text tabular-nums">{formatWeekday(day.date)}</p>
             {day.date === today && (
               <Badge tone="accent" className="mt-1">
                 Today

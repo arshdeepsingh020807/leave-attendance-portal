@@ -23,7 +23,7 @@ describe('my leave', () => {
     const strip = await screen.findByRole('list', { name: 'Leave balances' });
     expect(within(strip).getAllByRole('listitem')).toHaveLength(balances.length);
     expect(within(strip).getByText('9.75')).toBeInTheDocument();
-    expect(within(strip).getByText(/no balance needed/)).toBeInTheDocument();
+    expect(within(strip).getByText('No balance needed')).toBeInTheDocument();
 
     const table = await screen.findByRole('table', { name: 'My leave requests' });
     expect(within(table).getByText('Awaiting manager')).toBeInTheDocument();
