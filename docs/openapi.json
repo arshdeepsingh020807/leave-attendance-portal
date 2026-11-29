@@ -1931,6 +1931,13 @@
             "type" : "array",
             "uniqueItems" : true
           },
+          "serverTime" : {
+            "format" : "date-time",
+            "type" : "string"
+          },
+          "timezone" : {
+            "type" : "string"
+          },
           "userId" : {
             "format" : "int64",
             "type" : "integer"
