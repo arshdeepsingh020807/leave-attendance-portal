@@ -66,6 +66,11 @@ public class LoginRateLimiter {
         });
     }
 
+    /** Forgets every recorded failure. Used by the e2e profile between test runs. */
+    public synchronized void clear() {
+        failures.clear();
+    }
+
     synchronized int trackedKeys() {
         return failures.size();
     }
