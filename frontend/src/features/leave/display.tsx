@@ -71,6 +71,12 @@ function toIso(date: Date): string {
 
 export const todayIso = () => toIso(new Date());
 
+export function addDays(iso: string, days: number): string {
+  const date = toDate(iso);
+  date.setDate(date.getDate() + days);
+  return toIso(date);
+}
+
 const dayMonth = new Intl.DateTimeFormat(LOCALE, { day: 'numeric', month: 'short' });
 const full = new Intl.DateTimeFormat(LOCALE, { day: 'numeric', month: 'short', year: 'numeric' });
 const weekdayFormat = new Intl.DateTimeFormat(LOCALE, { weekday: 'short', day: 'numeric', month: 'short' });

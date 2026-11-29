@@ -7,7 +7,7 @@ import { DateInput, Textarea } from '@/components/ui/Input';
 import { ApiError } from '@/lib/api';
 import { useSingleFlight } from '@/lib/utils';
 import type { LeaveActionBody } from './api';
-import { formatRange } from './display';
+import { addDays, formatRange } from './display';
 
 export type ActionKind = LeaveActionBody['action'];
 
@@ -65,12 +65,6 @@ interface ActionDialogProps {
   onStale: (message: string) => void;
 }
 
-function dayBefore(iso: string): string {
-  const date = new Date(`${iso}T00:00:00Z`);
-  date.setUTCDate(date.getUTCDate() - 1);
-  return date.toISOString().slice(0, 10);
-}
-
 export function isStale(error: unknown): error is ApiError {
   return error instanceof ApiError && (error.code === 'STALE_VERSION' || error.code === 'INVALID_TRANSITION');
 }
@@ -82,7 +76,7 @@ export function ActionDialog({ kind, request, onOpenChange, onSubmit, onStale }:
   const [errors, setErrors] = useState<{ remarks?: string; endDate?: string; form?: string }>({});
   const [pending, setPending] = useState(false);
   const copy = kind ? COPY[kind] : COPY.approve;
-  const latestEnd = dayBefore(request.endDate);
+  const latestEnd = request.endDate ? addDays(request.endDate, -1) : '';
 
   const change = (open: boolean) => {
     if (pending) return;

@@ -179,7 +179,7 @@ export function LeaveTypeDialog({ type, open, nextSort, onOpenChange }: LeaveTyp
     >
       <form id="leave-type-form" noValidate onSubmit={form.handleSubmit(submit)} className="flex flex-col gap-5">
         {formError && <Alert tone="danger">{formError}</Alert>}
-        <div className="grid gap-4 sm:grid-cols-[10rem_minmax(0,1fr)]">
+        <div className="grid gap-4 sm:grid-cols-[12rem_minmax(0,1fr)]">
           <FormField label="Code" required={!type} error={errors.code?.message} hint={type ? 'Codes cannot be changed.' : 'For example EL.'}>
             <Input
               disabled={Boolean(type)}

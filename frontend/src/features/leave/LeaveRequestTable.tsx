@@ -133,7 +133,7 @@ export function LeaveRequestTable({ scope, caption, empty }: LeaveRequestTablePr
         </div>
       ),
     },
-    { id: 'days', header: 'Days', align: 'right', cell: (row) => <span className="tabular-nums">{formatDays(row.days)}</span> },
+    { id: 'days', header: 'Days', align: 'right', cell: (row) => <span className="whitespace-nowrap tabular-nums">{formatDays(row.days)}</span> },
     { id: 'status', header: 'Status', sortKey: 'status', cell: (row) => <LeaveStatusBadge status={row.status} /> },
     {
       id: 'submitted',

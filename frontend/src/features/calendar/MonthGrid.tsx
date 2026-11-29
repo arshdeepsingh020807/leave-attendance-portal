@@ -5,7 +5,8 @@ import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/Menu';
 import { cn } from '@/lib/utils';
 import { leavePaths } from '@/features/leave/paths';
 import type { CalendarDay, CalendarScope } from './api';
-import { attendanceLabel, formatLongDate, LeaveChip, shiftDate, weekdayIndex } from './parts';
+import { addDays } from '@/features/leave/display';
+import { attendanceLabel, attendanceOf, formatLongDate, LeaveChip, weekdayIndex } from './parts';
 
 const WEEKDAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
 const VISIBLE_CHIPS = 3;
@@ -93,9 +94,9 @@ export function MonthGrid({ month, days, scope, today, onMonthChange }: MonthGri
   const onKeyDown = (event: KeyboardEvent, date: string) => {
     const steps: Record<string, number> = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 };
     const step = steps[event.key];
-    if (step !== undefined) move(shiftDate(date, step));
-    else if (event.key === 'Home') move(shiftDate(date, -weekdayIndex(date)));
-    else if (event.key === 'End') move(shiftDate(date, 6 - weekdayIndex(date)));
+    if (step !== undefined) move(addDays(date, step));
+    else if (event.key === 'Home') move(addDays(date, -weekdayIndex(date)));
+    else if (event.key === 'End') move(addDays(date, 6 - weekdayIndex(date)));
     else if (event.key === 'PageUp' || event.key === 'PageDown') {
       const by = event.key === 'PageUp' ? -1 : 1;
       const target = new Date(Number(date.slice(0, 4)), Number(date.slice(5, 7)) - 1 + by, 1);
@@ -125,7 +126,7 @@ export function MonthGrid({ month, days, scope, today, onMonthChange }: MonthGri
             if (!day) return <div key={`empty-${column}`} role="gridcell" className="min-h-28 border-r border-border bg-canvas/60 last:border-r-0" />;
             const off = day.kind !== 'WORKING';
             const extra = day.leaves.length - VISIBLE_CHIPS;
-            const attendance = attendanceLabel(day);
+            const attendance = attendanceOf(day);
             return (
               <div
                 key={day.date}
@@ -161,8 +162,9 @@ export function MonthGrid({ month, days, scope, today, onMonthChange }: MonthGri
                       {Number(day.date.slice(8))}
                     </span>
                     {attendance && (
-                      <span aria-hidden="true" className="truncate pt-0.5 text-xs text-text-muted">
-                        {attendance}
+                      <span aria-hidden="true" className="flex min-w-0 items-center gap-1 pt-1 text-xs text-text-muted">
+                        <span className={cn('size-1.5 shrink-0 rounded-full', attendance.dot)} />
+                        <span className="truncate">{attendance.label}</span>
                       </span>
                     )}
                   </div>

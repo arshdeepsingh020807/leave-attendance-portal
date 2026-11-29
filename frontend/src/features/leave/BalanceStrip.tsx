@@ -1,12 +1,12 @@
 import { Card, Skeleton } from '@/components/ui/Card';
 import { ErrorState } from '@/components/ui/EmptyState';
 import type { Balance } from './api';
-import { formatDays, formatNumber, TypeDot } from './display';
+import { formatNumber, TypeDot } from './display';
 
 /** Used, pending and available as one bar; the numbers beside it carry the meaning, not the colours. */
 function UsageBar({ balance }: { balance: Balance }) {
   const total = balance.used + balance.pending + Math.max(balance.available ?? 0, 0);
-  if (total <= 0) return <div aria-hidden="true" className="h-1.5 rounded-full bg-subtle" />;
+  if (total <= 0 || balance.available === null) return <div aria-hidden="true" className="h-1.5 rounded-full bg-subtle" />;
   const share = (value: number) => `${(value / total) * 100}%`;
   return (
     <div aria-hidden="true" className="flex h-1.5 overflow-hidden rounded-full bg-subtle">
@@ -30,7 +30,7 @@ function BalanceCard({ balance }: { balance: Balance }) {
       {balance.available === null ? (
         <div>
           <p className="text-xl font-semibold tracking-tight text-text tabular-nums">{formatNumber(balance.used)}</p>
-          <p className="text-sm text-text-muted">{balance.used === 1 ? 'day' : 'days'} taken · no balance needed</p>
+          <p className="text-sm text-text-muted">{balance.used === 1 ? 'day' : 'days'} taken this year</p>
         </div>
       ) : (
         <div>
@@ -43,7 +43,9 @@ function BalanceCard({ balance }: { balance: Balance }) {
       )}
       <UsageBar balance={balance} />
       <p className="text-sm text-text-muted tabular-nums">
-        Used {formatDays(balance.used)} · Pending {formatDays(balance.pending)}
+        {balance.available === null
+          ? 'No balance needed'
+          : `${formatNumber(balance.used)} used · ${formatNumber(balance.pending)} pending`}
       </p>
     </li>
   );

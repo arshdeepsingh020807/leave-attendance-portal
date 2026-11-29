@@ -86,7 +86,7 @@ function LedgerDrawer({ balance, onClose }: { balance: Balance | null; onClose: 
                 </p>
               </div>
               <p className={amount < 0 ? 'shrink-0 font-semibold text-danger-text tabular-nums' : 'shrink-0 font-semibold text-success-text tabular-nums'}>
-                {amount > 0 ? '+' : '−'}
+                {amount > 0 ? '+' : amount < 0 ? '−' : ''}
                 {formatNumber(Math.abs(amount))}
               </p>
             </li>

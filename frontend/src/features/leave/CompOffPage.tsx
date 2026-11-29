@@ -119,7 +119,7 @@ function MyCompOff() {
 
   const columns: Column<CompOff>[] = [
     { id: 'date', header: 'Date worked', className: 'whitespace-nowrap font-medium', cell: (row) => date(row.workDate) },
-    { id: 'days', header: 'Days', align: 'right', className: 'tabular-nums', cell: (row) => formatDays(row.days) },
+    { id: 'days', header: 'Days', align: 'right', className: 'whitespace-nowrap tabular-nums', cell: (row) => formatDays(row.days) },
     { id: 'status', header: 'Status', cell: (row) => <StatusCell row={row} /> },
     {
       id: 'expires',
@@ -266,7 +266,7 @@ function ReviewQueue() {
       ),
     },
     { id: 'date', header: 'Date worked', className: 'whitespace-nowrap', cell: (row) => date(row.workDate) },
-    { id: 'days', header: 'Days', align: 'right', className: 'tabular-nums', cell: (row) => formatDays(row.days) },
+    { id: 'days', header: 'Days', align: 'right', className: 'whitespace-nowrap tabular-nums', cell: (row) => formatDays(row.days) },
     { id: 'reason', header: 'Reason', className: 'min-w-56 text-text-muted', cell: (row) => row.reason },
     {
       id: 'submitted',

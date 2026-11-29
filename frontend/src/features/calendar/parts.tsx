@@ -18,34 +18,28 @@ export function shiftMonth(month: string, by: number): string {
   return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`;
 }
 
-export function shiftDate(iso: string, by: number): string {
-  const date = toDate(iso);
-  date.setDate(date.getDate() + by);
-  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
-}
-
 /** Monday-first weekday index, 0–6. */
 export const weekdayIndex = (iso: string) => (toDate(iso).getDay() + 6) % 7;
 
 const isPending = (leave: CalendarLeave) => leave.status !== 'APPROVED';
 
-const ATTENDANCE_LABELS = {
-  PRESENT: 'Present',
-  HALF_DAY: 'Half day',
-  SHORT_DAY: 'Short day',
-  WORKED_HOLIDAY: 'Worked',
-  OPEN: 'Checked in',
+const ATTENDANCE = {
+  PRESENT: { label: 'Present', dot: 'bg-success' },
+  HALF_DAY: { label: 'Half day', dot: 'bg-warning' },
+  SHORT_DAY: { label: 'Short day', dot: 'bg-warning' },
+  WORKED_HOLIDAY: { label: 'Worked', dot: 'bg-info' },
+  OPEN: { label: 'Checked in', dot: 'bg-accent' },
 } as const;
 
-export function attendanceLabel(day: CalendarDay): string | null {
-  if (!day.attendance) return null;
-  return ATTENDANCE_LABELS[day.attendance.status ?? 'OPEN'];
+export function attendanceOf(day: CalendarDay): { label: string; dot: string } | null {
+  return day.attendance ? ATTENDANCE[day.attendance.status ?? 'OPEN'] : null;
 }
 
+export const attendanceLabel = (day: CalendarDay) => attendanceOf(day)?.label ?? null;
+
 /** Approved leave is a solid tint; pending leave is hatched with a dashed edge and an hourglass, so it never relies on colour. */
-function chipStyle(leave: CalendarLeave): CSSProperties {
-  const color = leave.leaveType.color;
-  return isPending(leave)
+export function chipStyle(color: string, pending: boolean): CSSProperties {
+  return pending
     ? {
         borderColor: color,
         backgroundImage: `repeating-linear-gradient(135deg, color-mix(in srgb, ${color} 22%, transparent) 0 3px, transparent 3px 7px)`,
@@ -74,7 +68,7 @@ export function LeaveChip({ leave, scope, mouseOnly = false, className }: LeaveC
       tabIndex={mouseOnly ? -1 : undefined}
       aria-label={leaveLabel(leave, scope)}
       title={leaveLabel(leave, scope)}
-      style={chipStyle(leave)}
+      style={chipStyle(leave.leaveType.color, isPending(leave))}
       className={cn(
         'flex h-5 min-w-0 items-center gap-1 rounded-sm border-l-[3px] px-1.5 text-xs font-medium text-text hover:brightness-95',
         isPending(leave) && 'border border-l-[3px] border-dashed',

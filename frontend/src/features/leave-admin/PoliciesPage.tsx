@@ -96,7 +96,14 @@ function RulesTable({ rules }: { rules: PolicyRule[] }) {
   if (rules.length === 0) return <p className="px-5 py-6 text-base text-text-muted">No rules yet. Add a rule version for each leave type this policy grants.</p>;
   return (
     <div role="region" aria-label="Rules" tabIndex={0} className="overflow-x-auto">
-      <table className="w-full text-base">
+      <table className="w-full min-w-[40rem] table-fixed text-base">
+        <colgroup>
+          <col className="w-[24%]" />
+          <col className="w-[15%]" />
+          <col className="w-[25%]" />
+          <col className="w-[18%]" />
+          <col className="w-[18%]" />
+        </colgroup>
         <thead>
           <tr className="border-y border-border bg-subtle text-left text-sm text-text-muted">
             <th scope="col" className="h-9 px-5 font-medium">Leave type</th>
@@ -109,7 +116,7 @@ function RulesTable({ rules }: { rules: PolicyRule[] }) {
         <tbody>
           {rules.map((rule) => (
             <tr key={rule.id} className="border-b border-border last:border-0">
-              <td className="h-11 px-5 font-medium whitespace-nowrap text-text">{rule.leaveTypeName}</td>
+              <td className="h-11 truncate px-5 font-medium text-text">{rule.leaveTypeName}</td>
               <td className="px-4 text-right tabular-nums">{formatNumber(rule.annualQuota)} days</td>
               <td className="px-4 whitespace-nowrap text-text-muted">{ACCRUAL_LABELS[rule.accrual]}</td>
               <td className="px-4 text-right tabular-nums">{formatNumber(rule.carryForwardCap)} days</td>

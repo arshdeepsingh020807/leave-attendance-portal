@@ -12,7 +12,7 @@ import { useLeaveTypes } from '@/features/leave/api';
 import { formatWeekday, todayIso } from '@/features/leave/display';
 import { MOBILE_QUERY, useCalendarMonth, useDepartments, useMediaQuery, type CalendarDay, type CalendarScope } from './api';
 import { DayDetails, MonthGrid } from './MonthGrid';
-import { formatMonth, shiftMonth } from './parts';
+import { chipStyle, formatMonth, shiftMonth } from './parts';
 import { calendarPaths } from './paths';
 
 const ALL = 'all';
@@ -57,6 +57,7 @@ function ScopeSwitcher({ scope }: { scope: CalendarScope }) {
 
 function Legend({ scope }: { scope: CalendarScope }) {
   const swatch = 'inline-block h-3.5 w-5 rounded-sm border border-border';
+  const chip = 'inline-flex h-4 w-6 items-center justify-center rounded-sm border-l-[3px]';
   return (
     <ul aria-label="Legend" className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-text-muted">
       <li className="flex items-center gap-1.5">
@@ -68,19 +69,22 @@ function Legend({ scope }: { scope: CalendarScope }) {
         Holiday
       </li>
       <li className="flex items-center gap-1.5">
-        <span aria-hidden="true" className="inline-block h-3.5 w-5 rounded-sm border-l-[3px] border-text-muted bg-hover" />
+        <span aria-hidden="true" className={chip} style={chipStyle('var(--accent)', false)} />
         Approved leave
       </li>
       <li className="flex items-center gap-1.5">
-        <span
-          aria-hidden="true"
-          className="inline-block h-3.5 w-5 rounded-sm border border-l-[3px] border-dashed border-text-muted"
-          style={{ backgroundImage: 'repeating-linear-gradient(135deg, var(--hover) 0 3px, transparent 3px 7px)' }}
-        />
-        <Hourglass aria-hidden="true" className="-ml-1 size-3" />
+        <span aria-hidden="true" className={cn(chip, 'border border-l-[3px] border-dashed')} style={chipStyle('var(--accent)', true)}>
+          <Hourglass className="size-2.5 text-text-muted" />
+        </span>
         Pending leave
       </li>
-      {scope === 'me' && <li>Attendance is shown at the top right of each day.</li>}
+      {scope === 'me' && (
+        <li className="flex items-center gap-1.5">
+          <span aria-hidden="true" className="size-1.5 rounded-full bg-success" />
+          <span aria-hidden="true" className="size-1.5 rounded-full bg-warning" />
+          Attendance: present, half or short day
+        </li>
+      )}
     </ul>
   );
 }
@@ -195,9 +199,9 @@ function CalendarPage({ scope }: { scope: CalendarScope }) {
             value={status}
             onValueChange={(value) => setStatus(value as StatusFilter)}
             options={[
-              { value: ALL, label: 'Approved and pending' },
-              { value: 'APPROVED', label: 'Approved only' },
-              { value: 'PENDING', label: 'Pending only' },
+              { value: ALL, label: 'All statuses' },
+              { value: 'APPROVED', label: 'Approved' },
+              { value: 'PENDING', label: 'Pending' },
             ]}
           />
           {scope === 'org' && (
