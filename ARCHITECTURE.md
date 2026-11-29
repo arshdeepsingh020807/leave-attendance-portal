@@ -199,40 +199,50 @@ each action it locks the request, then the balance, re-checks the state, posts e
 classDiagram
     direction LR
     class LeaveWorkflow {
-        +submit(user, request) LeaveRequest
-        +approve(user, id, version, remarks)
-        +reject(user, id, version, remarks)
-        +cancel(user, id, version, remarks)
-        +curtail(user, id, version, newEnd, remarks)
+        +submit(actor, SubmitRequest) long
+        +approve(actor, id, version, remarks)
+        +reject(actor, id, version, remarks)
+        +cancel(actor, id, version, remarks)
+        +curtail(actor, id, version, newEndDate, remarks)
+        +requoteForHoliday(date, change)
+        +cancelForDeactivation(employeeId)
     }
     class LeaveTransitions {
         <<utility>>
-        +next(action, status) LeaveStatus
+        +initial() LeaveStatus
+        +allowed(action, from) boolean
+        +next(action, from) LeaveStatus
     }
     class ReviewAuthority {
-        +stageFor(user, request) Stage
+        +resolve(actor, request) ActingRole
+        +canReviewNow(actor, request) boolean
     }
     class SubmissionRules {
-        +check(request, type, balance, today) List~Problem~
+        <<utility>>
+        +check(Facts) List~Problem~
     }
     class LeaveDuration {
-        +of(schedule, holidays, start, end, session) BigDecimal
+        <<record>>
+        +of(start, end, session, schedule, holidays) LeaveDuration
+        +days() BigDecimal
     }
     class LedgerPoster {
-        +post(balance, LedgerEntryType, amount, requestId, actor, key)
+        +post(balance, LedgerEntryType, amount, requestId, actor, key) Posting
     }
     class EntitlementService {
-        +refresh(employeeId, year, types)
-        +lockFor(employeeId, typeId, year) Balance
+        +refresh(employeeId, year, types) List~Balance~
+        +lockFor(employeeId, type, year) Balance
     }
     class LeaveRequest {
         -LeaveStatus status
         -int version
-        +transition(action) LeaveStatus
+        +moveTo(next, at)
+        +cancellableOn(today) boolean
     }
     class AttendanceRules {
         <<utility>>
-        +evaluate(schedule, dayKind, leave, checkIn, checkOut) Outcome
+        +assess(WorkDay, checkIn, checkOut) Assessment
+        +isLate(WorkDay, checkIn) boolean
     }
     class AttendanceHistoryService {
         +month(employeeId, YearMonth) AttendanceMonth
@@ -243,8 +253,9 @@ classDiagram
         +isManagerOf(user, id) boolean
     }
     class ReportService {
-        +run(type, query, user) ReportResult
+        +generate(user, ReportType, Criteria) ReportResult
     }
+    class AttendanceReports
     LeaveWorkflow --> LeaveTransitions
     LeaveWorkflow --> ReviewAuthority
     LeaveWorkflow --> SubmissionRules
@@ -252,10 +263,10 @@ classDiagram
     LeaveWorkflow --> LedgerPoster
     LeaveWorkflow --> EntitlementService
     LeaveWorkflow --> LeaveRequest
-    ReviewAuthority --> AccessPolicy
     AttendanceHistoryService --> AttendanceRules
-    ReportService --> AttendanceHistoryService
+    ReportService --> AttendanceReports
     ReportService --> AccessPolicy
+    AttendanceReports --> AttendanceHistoryService
 ```
 
 ## Use cases
