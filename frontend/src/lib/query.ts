@@ -33,4 +33,27 @@ export const queryKeys = {
     unreadCount: ['notifications', 'unread-count'] as const,
     list: (params: NotificationListParams) => ['notifications', 'list', params] as const,
   },
+  lookups: ['lookups'] as const,
+  /** Requests, balances, quotes, approvals, policies and comp-off: one prefix, invalidated together after changes. */
+  leave: {
+    all: ['leave'] as const,
+    types: (includeInactive: boolean) => ['leave', 'types', includeInactive] as const,
+    balances: (employeeId: number, year: number) => ['leave', 'balances', employeeId, year] as const,
+    ledger: (balanceId: number) => ['leave', 'ledger', balanceId] as const,
+    requests: (params: object) => ['leave', 'requests', params] as const,
+    request: (id: number) => ['leave', 'request', id] as const,
+    quote: (body: object) => ['leave', 'quote', body] as const,
+    queue: ['leave', 'approvals'] as const,
+    policies: ['leave', 'policies'] as const,
+    compOff: (list: 'mine' | 'queue', params: object) => ['leave', 'comp-off', list, params] as const,
+    employeeSearch: (term: string) => ['leave', 'employee-search', term] as const,
+  },
+  calendar: {
+    all: ['calendar'] as const,
+    month: (params: object) => ['calendar', params] as const,
+  },
+  holidays: {
+    all: ['holidays'] as const,
+    year: (year: number) => ['holidays', year] as const,
+  },
 };
