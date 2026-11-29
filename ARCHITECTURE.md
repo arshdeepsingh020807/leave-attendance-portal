@@ -84,3 +84,235 @@ no `System.out`, no suppressed warnings without a reason.
   the happy path. Never weaken an assertion to make a test pass.
 - The JaCoCo gate requires 85 % line and branch coverage for `auth`, `common.security`, `leave.*`, `attendance.*`
   and `report`.
+
+## Modules
+
+| Module | Packages | Responsibility |
+|---|---|---|
+| Identity | `auth`, `user`, `common.security` | Sign-in, sessions, passwords and reset links, roles and permissions, rate limiting |
+| People | `employee`, `department`, `schedule`, `settings`, `search` | Employee records, directory, departments, work schedules, organisation settings, global search |
+| Leave | `leave.type`, `leave.policy`, `leave.balance`, `leave.request`, `leave.workflow`, `leave.compoff` | Leave types and policies, ledger-backed balances, the approval workflow, comp-off |
+| Calendar | `holiday`, `calendar` | Holidays (with re-quoting of affected leave) and the month calendar |
+| Attendance | `attendance.record`, `attendance.correction` | Check-in/out, derived daily statuses, team view, HR edits, corrections |
+| Insight | `report`, `dashboard` | Nine reports (JSON, CSV, PDF) and the four role dashboards |
+| Platform | `audit`, `notification`, `common.*`, `demo` | Audit trail, notifications, errors, paging, time, demo data |
+
+## Entity relationships
+
+```mermaid
+erDiagram
+    APP_USER ||--|| EMPLOYEE : "is"
+    APP_USER ||--o{ USER_ROLE : has
+    ROLE ||--o{ USER_ROLE : "granted as"
+    ROLE ||--o{ ROLE_PERMISSION : grants
+    PERMISSION ||--o{ ROLE_PERMISSION : "granted by"
+    DEPARTMENT ||--o{ EMPLOYEE : employs
+    EMPLOYEE |o--o{ EMPLOYEE : manages
+    EMPLOYEE |o--o| DEPARTMENT : heads
+    WORK_SCHEDULE ||--o{ EMPLOYEE : "works to"
+    LEAVE_POLICY ||--o{ EMPLOYEE : "applies to"
+    LEAVE_POLICY ||--o{ LEAVE_POLICY_RULE : "has rules"
+    LEAVE_TYPE ||--o{ LEAVE_POLICY_RULE : "configured by"
+    EMPLOYEE ||--o{ LEAVE_BALANCE : holds
+    LEAVE_TYPE ||--o{ LEAVE_BALANCE : "per type"
+    LEAVE_BALANCE ||--o{ LEAVE_LEDGER : "explained by"
+    EMPLOYEE ||--o{ LEAVE_REQUEST : submits
+    LEAVE_TYPE ||--o{ LEAVE_REQUEST : "of type"
+    LEAVE_REQUEST ||--o{ LEAVE_APPROVAL : "history"
+    LEAVE_REQUEST |o--o{ LEAVE_LEDGER : "moves"
+    EMPLOYEE ||--o{ ATTENDANCE_RECORD : records
+    EMPLOYEE ||--o{ ATTENDANCE_CORRECTION : requests
+    ATTENDANCE_RECORD ||--o{ COMP_OFF_REQUEST : "earns"
+    APP_USER ||--o{ NOTIFICATION : receives
+    APP_USER |o--o{ AUDIT_LOG : "acts in"
+    APP_USER ||--o{ PASSWORD_RESET_TOKEN : "resets with"
+
+    LEAVE_BALANCE {
+        bigint employee_id FK
+        bigint leave_type_id FK
+        smallint year
+        boolean capped
+        numeric allocated
+        numeric carried
+        numeric adjusted
+        numeric used
+        numeric pending
+    }
+    LEAVE_REQUEST {
+        bigint employee_id FK
+        bigint leave_type_id FK
+        date start_date
+        date end_date
+        varchar session
+        numeric days
+        varchar status
+        tsrange period "generated, exclusion constraint"
+        int version
+    }
+    ATTENDANCE_RECORD {
+        bigint employee_id FK
+        date work_date "unique per employee"
+        timestamptz check_in_at
+        timestamptz check_out_at
+        varchar status
+        boolean late
+        boolean early_departure
+        varchar source
+    }
+```
+
+Integrity is enforced in the database as well as in code: unique employee codes and emails (case-insensitive),
+`ck_leave_balance_available` (a capped balance can never go negative), the `ex_leave_request_overlap` exclusion
+constraint over the generated `tsrange` (no overlapping active leave, while morning and afternoon halves of one day
+may coexist), one attendance record per employee per day, one pending correction per day, and idempotency keys on
+ledger entries and notifications. Every foreign key is indexed; a schema test enforces it.
+
+## Leave request states
+
+```mermaid
+stateDiagram-v2
+    [*] --> PENDING_MANAGER : SUBMIT (reserve days)
+    PENDING_MANAGER --> PENDING_HR : MANAGER_APPROVE
+    PENDING_MANAGER --> REJECTED_BY_MANAGER : MANAGER_REJECT (release)
+    PENDING_HR --> APPROVED : HR_APPROVE (release + deduct)
+    PENDING_HR --> REJECTED_BY_HR : HR_REJECT (release)
+    PENDING_MANAGER --> CANCELLED : CANCEL (release)
+    PENDING_HR --> CANCELLED : CANCEL (release)
+    APPROVED --> CANCELLED : CANCEL before start (reverse)
+    APPROVED --> APPROVED : CURTAIL by HR (reverse unused days)
+    PENDING_MANAGER --> PENDING_MANAGER : REQUOTE (holiday change)
+    PENDING_HR --> PENDING_HR : REQUOTE
+    APPROVED --> APPROVED : REQUOTE
+    REJECTED_BY_MANAGER --> [*]
+    REJECTED_BY_HR --> [*]
+    CANCELLED --> [*]
+```
+
+`LeaveTransitions` holds this table as an `EnumMap<LeaveAction, EnumMap<LeaveStatus, LeaveStatus>>`; any other
+combination is refused with `409 INVALID_TRANSITION`. `LeaveWorkflow` is the only class that changes a status. For
+each action it locks the request, then the balance, re-checks the state, posts exactly one ledger change through
+`LedgerPoster`, records a `leave_approval` row and an audit entry, and sends notifications.
+
+## Key classes
+
+```mermaid
+classDiagram
+    direction LR
+    class LeaveWorkflow {
+        +submit(user, request) LeaveRequest
+        +approve(user, id, version, remarks)
+        +reject(user, id, version, remarks)
+        +cancel(user, id, version, remarks)
+        +curtail(user, id, version, newEnd, remarks)
+    }
+    class LeaveTransitions {
+        <<utility>>
+        +next(action, status) LeaveStatus
+    }
+    class ReviewAuthority {
+        +stageFor(user, request) Stage
+    }
+    class SubmissionRules {
+        +check(request, type, balance, today) List~Problem~
+    }
+    class LeaveDuration {
+        +of(schedule, holidays, start, end, session) BigDecimal
+    }
+    class LedgerPoster {
+        +post(balance, LedgerEntryType, amount, requestId, actor, key)
+    }
+    class EntitlementService {
+        +refresh(employeeId, year, types)
+        +lockFor(employeeId, typeId, year) Balance
+    }
+    class LeaveRequest {
+        -LeaveStatus status
+        -int version
+        +transition(action) LeaveStatus
+    }
+    class AttendanceRules {
+        <<utility>>
+        +evaluate(schedule, dayKind, leave, checkIn, checkOut) Outcome
+    }
+    class AttendanceHistoryService {
+        +month(employeeId, YearMonth) AttendanceMonth
+        +range(people, from, to) List~AttendanceHistory~
+    }
+    class AccessPolicy {
+        +canViewEmployee(user, id) boolean
+        +isManagerOf(user, id) boolean
+    }
+    class ReportService {
+        +run(type, query, user) ReportResult
+    }
+    LeaveWorkflow --> LeaveTransitions
+    LeaveWorkflow --> ReviewAuthority
+    LeaveWorkflow --> SubmissionRules
+    LeaveWorkflow --> LeaveDuration
+    LeaveWorkflow --> LedgerPoster
+    LeaveWorkflow --> EntitlementService
+    LeaveWorkflow --> LeaveRequest
+    ReviewAuthority --> AccessPolicy
+    AttendanceHistoryService --> AttendanceRules
+    ReportService --> AttendanceHistoryService
+    ReportService --> AccessPolicy
+```
+
+## Use cases
+
+```mermaid
+flowchart LR
+    E((Employee)) --- U1[Check in and out]
+    E --- U2[Apply for and cancel leave]
+    E --- U3[View balances, calendar, holidays]
+    E --- U4[Request attendance corrections and comp-off]
+    E --- U5[Download own reports]
+    M((Manager)) --- U6[Review team leave]
+    M --- U7[View team attendance and calendar]
+    M --- U8[Run team reports]
+    H((HR)) --- U9[Final leave approval]
+    H --- U10[Manage policies, holidays, balances]
+    H --- U11[Approve corrections and comp-off]
+    H --- U12[Organisation reports and audit]
+    A((Administrator)) --- U13[Manage users, roles, departments]
+    A --- U14[Organisation settings and schedules]
+    A --- U15[Full audit log]
+    M -. also .-> E
+    H -. also .-> E
+    A -. also .-> E
+```
+
+## Deployment
+
+```mermaid
+flowchart LR
+    B[Browser] -- HTTPS --> CF[Render edge<br/>TLS, Cloudflare]
+    CF -- HTTP, True-Client-IP --> W
+    subgraph Render
+        W[Web service: Docker<br/>Java 21, Spring Boot, SPA<br/>0.5 CPU, 512 MB]
+        D[(PostgreSQL 18<br/>managed, backups)]
+    end
+    W -- JDBC, pool of 5 --> D
+    GH[GitHub: main] -- CI passes, auto deploy --> W
+```
+
+## Request flow
+
+```mermaid
+sequenceDiagram
+    participant UI as React app
+    participant SEC as Security filters
+    participant C as Controller
+    participant S as Service
+    participant DB as PostgreSQL
+    UI->>SEC: POST /api/leave-requests/42/approve (LDSESSION cookie, X-XSRF-TOKEN)
+    SEC->>SEC: session valid, absolute timeout, CSRF token
+    SEC->>C: authenticated principal
+    C->>C: @PreAuthorize permission, @Valid body
+    C->>S: approve(user, 42, version, remarks)
+    S->>DB: SELECT ... FOR UPDATE (request, then balance)
+    S->>S: ReviewAuthority + LeaveTransitions
+    S->>DB: update status, ledger row, approval row, audit row, notifications
+    S-->>C: LeaveRequestDetail
+    C-->>UI: 200 JSON (or RFC 9457 problem with a stable code)
+```
