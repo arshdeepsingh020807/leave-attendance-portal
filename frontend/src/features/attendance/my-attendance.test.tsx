@@ -173,13 +173,15 @@ describe('my attendance', () => {
     expect(screen.getByRole('button', { name: 'Check in' })).toBeInTheDocument();
   });
 
-  it('[REQ-ATT-04] [REQ-ATT-05] lists every day status, the summary and navigates months', async () => {
+  it('[REQ-ATT-04] [REQ-ATT-05] [REQ-UI-08] lists every day status, the summary and navigates months', async () => {
     const { months } = serve();
     const user = userEvent.setup();
     renderApp('/attendance', makeUser());
 
-    expect(await screen.findByRole('button', { name: 'Mon 2, Present, late, 09:52 to 18:41' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Thu 19, Missing check-out, 09:38 to …' })).toBeInTheDocument();
+    // The accessible name starts with the weekday, then repeats the visible words in order (WCAG 2.5.3).
+    const monday = await screen.findByRole('button', { name: 'Mon 2, Late, Present, 09:52–18:41, 8h 49m' });
+    expect(monday.textContent).toBe('2 Late Present 09:52–18:41 8h 49m');
+    expect(screen.getByRole('button', { name: 'Thu 19, Missing check-out, 09:38–…' })).toBeInTheDocument();
     expect(screen.getByText('Days attended')).toBeInTheDocument();
     expect(screen.getByText('of 20 working days')).toBeInTheDocument();
     expect(screen.getByText('2.5')).toBeInTheDocument();
@@ -225,7 +227,7 @@ describe('my attendance', () => {
     const user = userEvent.setup();
     renderApp('/attendance', makeUser());
 
-    await user.click(await screen.findByRole('button', { name: 'Thu 19, Missing check-out, 09:38 to …' }));
+    await user.click(await screen.findByRole('button', { name: 'Thu 19, Missing check-out, 09:38–…' }));
     const details = await screen.findByRole('dialog', { name: 'Thursday, 19 November 2026' });
     expect(within(details).getByText(/left open without a check-out/)).toBeInTheDocument();
     await user.click(within(details).getByRole('button', { name: 'Request correction' }));

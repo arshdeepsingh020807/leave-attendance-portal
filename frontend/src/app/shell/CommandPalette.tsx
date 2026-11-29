@@ -5,6 +5,7 @@ import { useNavigate } from 'react-router';
 import { Dialog } from 'radix-ui';
 import { Avatar } from '@/components/ui/Avatar';
 import { Kbd } from '@/components/ui/Card';
+import { useReturnFocus } from '@/components/ui/Dialog';
 import { api } from '@/lib/api';
 import { queryKeys } from '@/lib/query';
 import { cn, useDebouncedValue } from '@/lib/utils';
@@ -43,6 +44,7 @@ interface CommandPaletteProps {
 /** Global search (⌘K / Ctrl+K): pages the user may open, plus people and departments from the API. */
 export function CommandPalette({ open, onOpenChange, shortcuts }: CommandPaletteProps) {
   const navigate = useNavigate();
+  const returnFocus = useReturnFocus();
   const listId = useId();
   const [query, setQuery] = useState('');
   const [active, setActive] = useState(0);
@@ -127,6 +129,7 @@ export function CommandPalette({ open, onOpenChange, shortcuts }: CommandPalette
       <Dialog.Portal>
         <Dialog.Overlay className="fixed inset-0 z-40 bg-overlay/50 animate-fade-in" />
         <Dialog.Content
+          {...returnFocus}
           aria-describedby={undefined}
           className="fixed top-[12dvh] left-1/2 z-50 flex max-h-[min(32rem,76dvh)] w-[calc(100%-2rem)] max-w-xl -translate-x-1/2 flex-col overflow-hidden rounded-lg border border-border bg-surface shadow-2 animate-pop-in"
         >

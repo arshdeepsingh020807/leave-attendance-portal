@@ -11,7 +11,7 @@ const overlayClass = 'fixed inset-0 z-40 bg-overlay/50 animate-fade-in';
  * Radix only returns focus to its own Trigger component. These dialogs are opened from ordinary buttons, so remember
  * whatever had focus when the dialog opened and restore it on close (WCAG 2.4.3).
  */
-function useReturnFocus() {
+export function useReturnFocus() {
   const previous = useRef<HTMLElement | null>(null);
   return {
     onOpenAutoFocus: () => {

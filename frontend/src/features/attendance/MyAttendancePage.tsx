@@ -159,8 +159,11 @@ function TodayCard({ today, receivedAt }: { today: TodayStatus; receivedAt: numb
             </div>
             <div>
               <dt className="text-sm text-text-muted">{record?.checkOut ? 'Worked' : 'Working time'}</dt>
-              <dd className="mt-0.5 text-md font-semibold text-text tabular-nums" role="timer" aria-live="off">
-                <LiveTimer today={today} receivedAt={receivedAt} />
+              <dd className="mt-0.5 text-md font-semibold text-text tabular-nums">
+                {/* The timer role sits inside the <dd>, which must keep its definition role. */}
+                <span role="timer" aria-live="off">
+                  <LiveTimer today={today} receivedAt={receivedAt} />
+                </span>
               </dd>
             </div>
           </dl>

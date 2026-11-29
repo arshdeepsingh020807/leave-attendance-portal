@@ -24,11 +24,20 @@ function times(day: AttendanceDay): string | null {
   return `${clockTime(day.checkIn)}–${day.checkOut ? clockTime(day.checkOut) : '…'}`;
 }
 
+/** The cell's visible text in reading order (so voice users can say what they see, WCAG 2.5.3), then hidden detail. */
 function dayDescription(day: AttendanceDay): string {
-  const label = `${weekdayLabel(day.date)} ${calendarDate(day.date).getDate()}`;
-  const flags = [day.late && 'late', day.earlyDeparture && 'left early'].filter(Boolean).join(', ');
-  const span = times(day);
-  return [label, DAY_STATUS[day.status].label, flags, span && span.replace('–', ' to ')].filter(Boolean).join(', ');
+  const shown = day.status === 'UPCOMING' ? null : day.holiday && day.status === 'HOLIDAY' ? day.holiday : DAY_STATUS[day.status].label;
+  return [
+    `${weekdayLabel(day.date)} ${calendarDate(day.date).getDate()}`,
+    day.late && 'Late',
+    shown,
+    times(day),
+    day.workedMinutes !== null && formatMinutes(day.workedMinutes),
+    day.status === 'HOLIDAY' && day.holiday && 'holiday',
+    day.earlyDeparture && 'left early',
+  ]
+    .filter(Boolean)
+    .join(', ');
 }
 
 function MonthSummary({ summary }: { summary: AttendanceSummary }) {
@@ -104,19 +113,20 @@ function CalendarGrid({ data, today, onSelect }: { data: AttendanceMonth; today?
                     )}
                   >
                     {calendarDate(day.date).getDate()}
-                  </span>
+                  </span>{' '}
                   {day.late && (
                     <span className="hidden rounded-sm px-1 text-xs font-medium text-warning-text sm:inline">Late</span>
                   )}
                 </span>
+                {/* The spaces keep words apart in the text that voice control and axe read from the cell. */}{' '}
                 <span aria-hidden="true" className={cn('size-1.5 rounded-full sm:hidden', style.marker)} />
                 <span className="hidden min-w-0 sm:block">
                   {day.status !== 'UPCOMING' && (
                     <span className={cn('block truncate rounded-sm px-1.5 py-0.5 text-xs font-medium', style.colours)}>
                       {day.holiday && day.status === 'HOLIDAY' ? day.holiday : style.label}
                     </span>
-                  )}
-                  {span && <span className="mt-1 block truncate text-xs text-text-muted tabular-nums">{span}</span>}
+                  )}{' '}
+                  {span && <span className="mt-1 block truncate text-xs text-text-muted tabular-nums">{span}</span>}{' '}
                   {day.workedMinutes !== null && (
                     <span className="block text-xs text-text-subtle tabular-nums">{formatMinutes(day.workedMinutes)}</span>
                   )}

@@ -68,15 +68,15 @@ export function AppShell() {
           <div className="min-w-0 flex-1">
             <Breadcrumbs crumbs={crumbs} />
           </div>
+          {/* Named by its text, so the visible label and shortcut are part of the accessible name (WCAG 2.5.3). */}
           <button
             type="button"
-            aria-label="Search"
             aria-keyshortcuts={isMac ? 'Meta+K' : 'Control+K'}
             onClick={() => setPalette(true)}
             className="flex size-9 items-center justify-center gap-2 rounded-md text-text-muted transition-colors hover:bg-hover hover:text-text md:w-60 md:justify-start md:border md:border-border md:bg-canvas md:px-2.5 md:hover:bg-subtle"
           >
             <Search aria-hidden="true" className="size-4 shrink-0" />
-            <span className="hidden flex-1 text-left text-base md:block">Search…</span>
+            <span className="sr-only text-left text-base md:not-sr-only md:flex-1">Search…</span>
             <Kbd className="hidden md:inline-flex">{isMac ? '⌘K' : 'Ctrl K'}</Kbd>
           </button>
           <NotificationPopover />

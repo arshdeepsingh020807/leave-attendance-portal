@@ -80,6 +80,7 @@ describe('My day', () => {
     renderApp('/', makeUser());
     expect(await screen.findByRole('heading', { level: 1, name: 'Good afternoon, Priya' })).toBeInTheDocument();
 
+    await screen.findByRole('heading', { name: 'Leave balance' });
     const balance = card('Leave balance');
     expect(balance).toHaveTextContent('Casual leave5.5 of 11 left');
     expect(balance).toHaveTextContent('1 day awaiting approval');
@@ -201,8 +202,8 @@ describe('Team, Organisation and Administration', () => {
     expect(overlap).toHaveTextContent('23–24 DecUp to 3 awayMeera Pillai (pending), Vikram Singh');
 
     const awayCard = card("Who's away");
-    expect(awayCard).toHaveTextContent('TodayKRKarthik RaghavanEarned leave · 25–28 Nov');
-    expect(awayCard).toHaveTextContent('Also this weekANArjun Nair');
+    expect(awayCard).toHaveTextContent('TodayKarthik RaghavanEarned leave · 25–28 Nov');
+    expect(awayCard).toHaveTextContent('Also this weekArjun Nair');
 
     expect(screen.getByRole('img', { name: /averaged 93%, latest 86% on 27 Nov/ })).toBeInTheDocument();
     expect(card('Your recent decisions')).toHaveTextContent("Rejected Rahul Deshpande's casual leave“Release week.”");
@@ -227,7 +228,7 @@ describe('Team, Organisation and Administration', () => {
       'Finance: Present 11, On leave 1, Absent 0, Not checked in 0',
       'Sales: Present 17, On leave 2, Absent 1, Not checked in 4',
     ]);
-    expect(screen.getByRole('list', { name: 'Approved leave days by type' })).toHaveTextContent('Earned leave934.5 daysCasual leave612.5 days');
+    expect(screen.getByRole('list', { name: 'Approved leave days by type' })).toHaveTextContent(/^Earned leave934.5 daysCasual leave612.5 daysUnpaid leave1 day$/);
     expect(card('Leave requests this month')).toHaveTextContent('Awaiting HR6Approved83');
     expect(card('Attendance exceptions')).toHaveTextContent('Open missing check-outsAll past days still without a check-out8');
 

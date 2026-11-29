@@ -212,6 +212,20 @@ describe('command palette', () => {
     await waitFor(() => expect(router.state.location.pathname).toBe('/employees/5'));
   });
 
+  it('[REQ-UI-03] [REQ-UI-08] names the search button by its visible text and returns focus to it on close', async () => {
+    const user = userEvent.setup();
+    renderApp('/', makeUser());
+    await screen.findByRole('heading', { level: 1 });
+    const button = screen.getByRole('button', { name: /^Search…\s?Ctrl K$/ });
+    expect(button).not.toHaveAttribute('aria-label');
+
+    await user.click(button);
+    expect(await screen.findByRole('combobox', { name: 'Search pages, people and departments' })).toHaveFocus();
+    await user.keyboard('{Escape}');
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+    expect(button).toHaveFocus();
+  });
+
   it('[REQ-UI-03] shows page shortcuts filtered by permission and by the typed text', async () => {
     const user = userEvent.setup();
     const openFor = (role: Role) => {
