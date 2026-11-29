@@ -299,11 +299,13 @@ flowchart LR
 flowchart LR
     B[Browser] -- HTTPS --> CF[Render edge<br/>TLS, Cloudflare]
     CF -- HTTP, True-Client-IP --> W
-    subgraph Render
+    subgraph Render [Render, Singapore]
         W[Web service: Docker<br/>Java 21, Spring Boot, SPA<br/>0.5 CPU, 512 MB]
-        D[(PostgreSQL 18<br/>managed, backups)]
     end
-    W -- JDBC, pool of 5 --> D
+    subgraph Supabase [Supabase, Tokyo]
+        D[(PostgreSQL 17<br/>session pooler)]
+    end
+    W -- JDBC over TLS, pool of 5 --> D
     GH[GitHub: main] -- CI passes, auto deploy --> W
 ```
 

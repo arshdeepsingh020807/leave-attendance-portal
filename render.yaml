@@ -1,5 +1,6 @@
 # Render Blueprint: https://render.com/docs/blueprint-spec
-# One Docker web service serving the API and the SPA from the same origin, plus a private managed PostgreSQL.
+# One Docker web service serving the API and the SPA from the same origin. The database is Supabase PostgreSQL,
+# reached through its session pooler (DATABASE_URL); see DEPLOYMENT.md.
 services:
   - type: web
     name: leavedesk
@@ -21,9 +22,7 @@ services:
         - .github/**
     envVars:
       - key: DATABASE_URL
-        fromDatabase:
-          name: leavedesk-db
-          property: connectionString
+        sync: false
       - key: SPRING_PROFILES_ACTIVE
         value: prod
       - key: CLIENT_IP_HEADER
@@ -41,13 +40,3 @@ services:
       - key: BOOTSTRAP_ADMIN_PASSWORD
         sync: false
       # Email is optional: add MAIL_HOST, MAIL_PORT, MAIL_USERNAME, MAIL_PASSWORD and MAIL_FROM under Environment.
-
-databases:
-  - name: leavedesk-db
-    plan: 0.1c-256mb
-    region: singapore
-    databaseName: leavedesk
-    user: leavedesk
-    postgresMajorVersion: "18"
-    diskSizeGB: 1
-    ipAllowList: []

@@ -16,7 +16,7 @@ was silent; most are configurable in organisation settings, leave types or polic
 | Single same-origin deployment (Spring serves the SPA) | `*.onrender.com` is a public suffix, so a split static site + API would need third-party cookies, which Safari blocks; same origin also removes CORS | Frontend and backend deploy together |
 | Server-side sessions in PostgreSQL (Spring Session JDBC), not JWT in browser storage | HttpOnly cookies cannot be read by scripts (XSS cannot steal them); sessions can be revoked instantly; survive redeploys | One table read per request |
 | CSRF: cookie-to-header token (`XSRF-TOKEN` → `X-XSRF-TOKEN`), rotated at sign-in | Standard protection for cookie sessions in SPAs | The app re-fetches the token after sign-in |
-| PostgreSQL 18 everywhere (Render, Testcontainers, compose) | Tests run on the same engine and version as production | Docker required for the integration suite |
+| PostgreSQL: Supabase (PostgreSQL 17) in production, PostgreSQL 18 in tests and compose | Supabase's free tier keeps hosting cost to the web service alone; every schema feature used exists in both versions | Production is one major version behind the tests; the database sits in Tokyo, adding about 0.2 s per query from the Singapore app |
 
 ## Security
 

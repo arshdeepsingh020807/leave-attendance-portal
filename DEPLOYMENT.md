@@ -1,26 +1,32 @@
 # Deployment
 
-LeaveDesk runs on [Render](https://render.com) as one Docker web service plus a managed PostgreSQL 18 database,
-both defined in [`render.yaml`](render.yaml).
+LeaveDesk runs on [Render](https://render.com) as one Docker web service, defined in [`render.yaml`](render.yaml),
+connected to a [Supabase](https://supabase.com) PostgreSQL database through Supabase's session pooler.
 
 ## Architecture
 
 ```
-Browser ──HTTPS──▶ Cloudflare / Render edge (TLS) ──▶ leavedesk (Docker, Spring Boot, port 10000)
+Browser ──HTTPS──▶ Cloudflare / Render edge (TLS) ──▶ leavedesk (Docker, Spring Boot, port 10000, Singapore)
                                                         ├── /api/**       REST API
                                                         ├── /actuator/**  health probes
                                                         └── /**           React build, index.html for client routes
-                                                                │ private network
+                                                                │ TLS, session pooler (port 5432)
                                                                 ▼
-                                                        leavedesk-db (PostgreSQL 18, no public access)
+                                                        Supabase PostgreSQL 17 (Tokyo, ap-northeast-1)
 ```
 
 - **One same-origin service.** The React build is copied into the Spring Boot jar at image build time, so the API
   and the app share an origin: no CORS, `SameSite=Lax` session cookies just work, and there is one thing to deploy,
   scale and roll back.
-- **Managed PostgreSQL** holds all state, including HTTP sessions (Spring Session JDBC). The web container is
-  stateless and its filesystem is disposable, so redeploys and restarts never sign anyone out.
-- **The database is private** (`ipAllowList: []`): only services in the same Render account and region can reach it.
+- **PostgreSQL holds all state**, including HTTP sessions (Spring Session JDBC). The web container is stateless and
+  its filesystem is disposable, so redeploys and restarts never sign anyone out.
+- **Supabase session pooler.** Render cannot reach Supabase's IPv6-only direct host, and the transaction pooler
+  (port 6543) breaks the prepared statements the JDBC driver uses, so `DATABASE_URL` must be the *session pooler*
+  URI (port 5432). Flyway creates every table in the empty database on the first start.
+- **Latency.** The database is in Tokyo and the app in Singapore, so each query adds about 0.15–0.25 s; pages take
+  about 1–1.7 s. A Supabase project in Singapore (`ap-southeast-1`) would cut that to a few milliseconds per query.
+- **Version.** Production runs PostgreSQL 17; the automated tests run on PostgreSQL 18 in Testcontainers. Every
+  feature the schema uses (generated columns, exclusion constraints, `citext`, `btree_gist`) exists in both.
 
 The [`Dockerfile`](Dockerfile) has three stages: Node builds the frontend, the JDK builds the jar and extracts its
 Spring Boot layers, and the final JRE image (non-root user `leavedesk`, uid 10001) contains only the extracted app.
@@ -31,24 +37,26 @@ about 0.5 MB. Base images are pinned by digest; Dependabot proposes updates week
 
 | Item | Plan | Monthly |
 |---|---|---|
-| Web service `leavedesk` | Starter `0.5c-512mb` (0.5 CPU, 512 MB) | $7 |
-| Database `leavedesk-db` | Basic `0.1c-256mb` | $6 |
-| Database storage | 1 GB (`diskSizeGB: 1`), $0.30 per GB | $0.30 |
-| **Total** | | **≈ $13.30** |
+| Web service `leavedesk` | Render Starter `0.5c-512mb` (0.5 CPU, 512 MB) | $7 |
+| Database | Supabase free tier (500 MB) | $0 |
+| **Total** | | **$7** |
 
-Storage can be increased later (never decreased) from the database's settings page.
+A free Supabase project **pauses after seven days without activity**; the site then fails until the project is
+resumed from the Supabase dashboard. Open the site at least once a week, or move to a paid Supabase plan.
 
-## First deploy with the Blueprint
+## First deploy
 
-1. **Give Render access to the repository.** Connect GitHub to Render (asked for the first time you create a
-   Blueprint or service) and, in the Render GitHub app's settings on GitHub, grant it access to this private
-   repository (selected repositories are enough).
-2. **Create the Blueprint.** *New → Blueprint*, choose the repository and the `main` branch. Render reads
-   `render.yaml` and lists one web service and one database. Blueprints cannot be created through Render's API.
-3. **Fill in the prompted values.** Variables marked `sync: false` are asked for once, at creation:
+1. **Create the database.** In Supabase, create a project (pick the region closest to the Render service), then
+   *Connect → Session pooler* and copy the URI (`postgresql://postgres.<ref>:<password>@aws-…pooler.supabase.com:5432/postgres`).
+2. **Give Render access to the repository.** Connect GitHub to Render and, in the Render GitHub app's settings on
+   GitHub, grant it access to this private repository.
+3. **Create the service.** *New → Blueprint* (or *New → Web Service*, Docker runtime), choose the repository and
+   the `main` branch. Render reads `render.yaml`.
+4. **Fill in the prompted values.** Variables marked `sync: false` are asked for once, at creation:
 
    | Variable | Value |
    |---|---|
+   | `DATABASE_URL` | The Supabase session pooler URI from step 1 |
    | `APP_BASE_URL` | The public URL, e.g. `https://leavedesk.onrender.com` (used in email links) |
    | `BOOTSTRAP_ADMIN_EMAIL` | Email of the first administrator |
    | `BOOTSTRAP_ADMIN_PASSWORD` | A long passphrase that satisfies the password policy |
@@ -58,9 +66,9 @@ Storage can be increased later (never decreased) from the database's settings pa
    `MAIL_USERNAME`, `MAIL_PASSWORD` and `MAIL_FROM` under *Environment* later. Without them, administrators issue
    reset links from *Users*. The service URL is only known after creation; if you guessed `APP_BASE_URL` wrong, correct it under
    *Environment* afterwards.
-4. **Apply.** Render creates the database first, then builds the image (about 3–5 minutes the first time) and
+5. **Apply.** Render builds the image (about 3–5 minutes the first time) and
    starts the service. Flyway migrates the empty database during startup.
-5. **Verify.**
+6. **Verify.**
    ```bash
    curl -s https://<service>.onrender.com/actuator/health/readiness   # {"status":"UP"}
    curl -s https://<service>.onrender.com/actuator/health/liveness    # {"status":"UP"}
@@ -68,7 +76,7 @@ Storage can be increased later (never decreased) from the database's settings pa
    ```
    Open the URL, sign in as the bootstrap administrator and change the password. Reload a deep link such as
    `/leave` to confirm client routes are served.
-6. **Remove the bootstrap password.** After the first sign-in delete `BOOTSTRAP_ADMIN_PASSWORD` from the
+7. **Remove the bootstrap password.** After the first sign-in delete `BOOTSTRAP_ADMIN_PASSWORD` from the
    service's environment (and set `APP_SEED_DEMO=false` for a real organisation). Saving environment changes
    triggers a redeploy.
 
@@ -124,7 +132,7 @@ The Vite dev server proxies `/api` and `/actuator` to port 8080, so the browser 
 ## Database migrations
 
 Flyway runs every pending migration in `backend/src/main/resources/db/migration` during startup, before the service
-reports ready. On a fresh database it creates the whole schema (verified against an empty PostgreSQL 18 database).
+reports ready. On a fresh database it creates the whole schema (verified against empty PostgreSQL 18 in tests and the empty Supabase PostgreSQL 17 database in production).
 
 - A failing migration stops the application. The new instance never becomes ready, Render keeps routing traffic to
   the previous deploy, and the deploy is marked failed. Fix forward with a new migration.
@@ -138,7 +146,8 @@ In the service's *Events* page choose *Rollback* on an earlier successful deploy
 does not undo migrations, which is why migrations must stay compatible with the previous release. Turn
 auto-deploy off (*Settings → Auto-Deploy*) while investigating, so the next push does not redeploy the bad commit.
 
-Database backups: paid Render PostgreSQL plans include point-in-time recovery (*Recovery* tab of the database).
+Database backups: Supabase takes daily backups on paid plans (*Database → Backups*); on the free plan, export with
+`pg_dump` against the session pooler URI before risky changes.
 
 ## Logs and health
 
@@ -176,23 +185,22 @@ with at least one full CPU.
 
 The heap may grow to 60 % of the container (about 308 MB); metaspace, code cache and thread stacks are capped so the
 total stays well under 512 MB. `ExitOnOutOfMemoryError` makes the JVM exit, and Render restart it, instead of
-limping on after an out-of-memory error. Keep `DB_POOL_SIZE` small: each connection also costs memory on the
-256 MB database.
+limping on after an out-of-memory error. Keep `DB_POOL_SIZE` small: the Supabase session pooler limits clients
+per project, and each connection costs memory on both sides.
 
 ## Free-tier caveats
 
-The Blueprint uses paid plans on purpose:
-
-- Free PostgreSQL databases expire 30 days after creation (with a grace period to upgrade) and have no backups.
-- Free web services sleep after 15 minutes without traffic; the next request waits for a full cold start
+- A free Supabase project pauses after seven days without activity; resume it from the Supabase dashboard.
+- The web service uses Render's paid Starter plan on purpose: free web services sleep after 15 minutes without traffic; the next request waits for a full cold start
   (image pull plus JVM startup).
 
 ## Troubleshooting
 
 | Symptom | Cause and fix |
 |---|---|
-| Deploy fails, logs show `DATABASE_URL must use the postgres:// or postgresql:// scheme` | `DATABASE_URL` was overridden by hand; restore the `fromDatabase` link or set the `JDBC_DATABASE_*` variables instead |
-| `Connection refused` / timeout to the database | The service and database must be in the same region (`singapore`); `ipAllowList: []` blocks access from outside Render |
+| Deploy fails, logs show `DATABASE_URL must use the postgres:// or postgresql:// scheme` | Paste the Supabase *session pooler* URI exactly as shown, or set the `JDBC_DATABASE_*` variables instead |
+| `Connection refused` / timeout to the database | Use the session pooler host (`…pooler.supabase.com:5432`), not the IPv6-only direct host; check the project is not paused |
+| `prepared statement "S_1" already exists` | The URI points at the transaction pooler (port 6543); use the session pooler on port 5432 |
 | Health check never passes | Read the startup logs: a failed Flyway migration or a missing required variable stops the app before it is ready |
 | Signed in, but every request returns 401 | The browser dropped Secure cookies on plain HTTP; use HTTPS, or `COOKIE_SECURE=false` locally |
 | Sign-in rate limit hits everyone at once | `CLIENT_IP_HEADER` is not `True-Client-IP`, so all users share the proxy's address |

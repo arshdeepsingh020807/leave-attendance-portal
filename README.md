@@ -4,8 +4,8 @@ An enterprise leave and attendance management portal. Employees check in and out
 its approval; managers review their team's requests and attendance; HR gives final approval and runs the
 organisation's leave policies, holidays and reports; administrators manage accounts, roles and settings.
 
-Built with **Java 21 and Spring Boot 4.1**, **React 19 and TypeScript**, and **PostgreSQL 18**, deployed as a single
-Docker service on Render.
+Built with **Java 21 and Spring Boot 4.1**, **React 19 and TypeScript**, and **PostgreSQL**, deployed as a single
+Docker service on Render with a Supabase database.
 
 ## Features
 
