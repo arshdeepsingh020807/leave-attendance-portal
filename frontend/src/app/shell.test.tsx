@@ -303,6 +303,7 @@ describe('notification popover', () => {
     await user.click(await screen.findByRole('button', { name: 'Notifications, 1 unread' }));
     await user.click(await screen.findByRole('button', { name: /New leave request/ }));
     await waitFor(() => expect(read).toBe('9'));
-    expect(router.state.location.pathname).toBe('/approvals');
+    // /approvals is a lazy route, so the navigation commits once its module has loaded.
+    await waitFor(() => expect(router.state.location.pathname).toBe('/approvals'));
   });
 });
