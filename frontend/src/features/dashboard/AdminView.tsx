@@ -62,7 +62,7 @@ function Departments({ data }: { data: AdminDashboard }) {
                     <span className="ml-2 text-xs text-text-subtle">{department.code}</span>
                   </th>
                   <td className="px-3 text-right text-text tabular-nums">{formatNumber(department.headcount)}</td>
-                  <td className="px-5 whitespace-nowrap">
+                  <td className="px-5 sm:whitespace-nowrap">
                     {department.head ? (
                       <Link to={`/employees/${department.head.id}`} className="text-text hover:underline">
                         {department.head.name}

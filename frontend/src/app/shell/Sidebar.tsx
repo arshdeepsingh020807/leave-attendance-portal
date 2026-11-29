@@ -91,24 +91,27 @@ interface SidebarProps {
 
 export function Sidebar({ sections, collapsed, onToggle }: SidebarProps) {
   return (
+    // The column spans the whole page so its background and border reach the bottom of long pages.
     <aside
       className={cn(
-        'sticky top-0 hidden h-dvh shrink-0 flex-col border-r border-border bg-surface transition-[width] duration-200 lg:flex',
+        'hidden shrink-0 border-r border-border bg-surface transition-[width] duration-200 lg:block',
         collapsed ? 'w-17' : 'w-60',
       )}
     >
-      <Brand collapsed={collapsed} />
-      <div className="flex-1 overflow-y-auto">
-        <NavList sections={sections} collapsed={collapsed} />
-      </div>
-      <div className={cn('flex border-t border-border p-3', collapsed ? 'justify-center' : 'justify-end')}>
-        <IconButton
-          aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-          aria-expanded={!collapsed}
-          size="sm"
-          icon={collapsed ? <PanelLeftOpen aria-hidden="true" /> : <PanelLeftClose aria-hidden="true" />}
-          onClick={onToggle}
-        />
+      <div className="sticky top-0 flex h-dvh flex-col">
+        <Brand collapsed={collapsed} />
+        <div className="flex-1 overflow-y-auto">
+          <NavList sections={sections} collapsed={collapsed} />
+        </div>
+        <div className={cn('flex border-t border-border p-3', collapsed ? 'justify-center' : 'justify-end')}>
+          <IconButton
+            aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+            aria-expanded={!collapsed}
+            size="sm"
+            icon={collapsed ? <PanelLeftOpen aria-hidden="true" /> : <PanelLeftClose aria-hidden="true" />}
+            onClick={onToggle}
+          />
+        </div>
       </div>
     </aside>
   );

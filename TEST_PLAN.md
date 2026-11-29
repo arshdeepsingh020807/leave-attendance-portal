@@ -125,7 +125,7 @@ Every requirement has an ID. Every test that proves a requirement carries that I
 | Integration | Spring Boot test + MockMvc | PostgreSQL 18 in Testcontainers, full Flyway schema |
 | Frontend | Vitest, React Testing Library, MSW (tests only) | jsdom |
 | End-to-end | Playwright | Production jar + PostgreSQL, `e2e` profile |
-| Visual and accessibility | Playwright + axe-core | Every page, 6 widths, light and dark |
+| Visual and accessibility | Playwright + axe-core | Every page each role may open, 6 widths, light and dark with `VISUAL_FULL=1`; by default each page once at 390 and 1440 px. `SHOTS_DIR=<dir>` saves full-page screenshots |
 | Mutation | PIT | Workflow, balance and attendance rules |
 
 Results of the latest full run are recorded in `docs/VERIFICATION_REPORT.md`.

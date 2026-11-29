@@ -35,17 +35,20 @@ interface AvatarProps {
 }
 
 export function Avatar({ name, size = 'md', labelled = false, className }: AvatarProps) {
-  return (
-    <span
-      {...(labelled ? { role: 'img', 'aria-label': name } : { 'aria-hidden': true })}
-      className={cn(
-        'inline-flex shrink-0 items-center justify-center rounded-full font-semibold select-none',
-        sizes[size],
-        colourFor(name),
-        className,
-      )}
-    >
-      {initials(name)}
-    </span>
+  const classes = cn(
+    'inline-flex shrink-0 items-center justify-center rounded-full font-semibold select-none',
+    sizes[size],
+    colourFor(name),
+    className,
   );
+  if (labelled) {
+    return (
+      <span role="img" aria-label={name} className={classes}>
+        {initials(name)}
+      </span>
+    );
+  }
+  // Decorative initials are drawn by CSS rather than text, so they never count towards the visible label of the
+  // control around them (WCAG 2.5.3): "Account menu for Priya Sharma" need not contain "PS".
+  return <span aria-hidden="true" data-initials={initials(name)} className={cn(classes, 'before:content-[attr(data-initials)]')} />;
 }

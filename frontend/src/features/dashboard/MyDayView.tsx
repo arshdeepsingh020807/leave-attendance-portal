@@ -83,7 +83,7 @@ function Attendance({ data }: { data: EmployeeDashboard }) {
   const late = data.trend.reduce((sum, point) => sum + point.late, 0);
   return (
     <Card title="Attendance" description={longMonth(data.month.month)} actions={<CardLink to="/attendance">History</CardLink>}>
-      <dl className="grid grid-cols-2 gap-x-4 gap-y-3 sm:grid-cols-5">
+      <dl className="grid grid-cols-2 gap-x-4 gap-y-3 sm:grid-cols-5 lg:grid-cols-3 xl:grid-cols-5">
         {stats.map((stat) => (
           <div key={stat.label}>
             <dt className="text-sm text-text-muted">{stat.label}</dt>

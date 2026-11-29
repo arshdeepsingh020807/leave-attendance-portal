@@ -43,8 +43,8 @@ describe('StatusBadge', () => {
 });
 
 describe('Avatar', () => {
-  it('shows initials and picks the same colour for the same name', () => {
-    render(
+  it('[REQ-UI-08] shows initials, as text only when labelled, and picks the same colour for the same name', () => {
+    const { container } = render(
       <>
         <Avatar name="Ravi Kumar Iyer" labelled />
         <Avatar name="Ravi Kumar Iyer" />
@@ -53,9 +53,11 @@ describe('Avatar', () => {
     );
     const labelled = screen.getByRole('img', { name: 'Ravi Kumar Iyer' });
     expect(labelled).toHaveTextContent('RI');
-    expect(screen.getByText('M')).toHaveAttribute('aria-hidden', 'true');
-    const [first, second] = screen.getAllByText('RI');
-    expect(first?.className).toBe(second?.className);
+    const [decorative, single] = Array.from(container.querySelectorAll('[aria-hidden="true"]'));
+    expect(decorative).toHaveAttribute('data-initials', 'RI');
+    expect(decorative).toBeEmptyDOMElement();
+    expect(single).toHaveAttribute('data-initials', 'M');
+    expect(decorative?.className).toContain(labelled.className);
   });
 });
 
